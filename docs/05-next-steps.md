@@ -20,7 +20,7 @@
 
 后续任务的**权威清单只在 [08-code-quality-audit.md](08-code-quality-audit.md)**（第四、六节）与
 [07-refactor-continue-status.md](07-refactor-continue-status.md)（第四节）维护，本文档不再重抄，
-以免多处副本产生偏差。当前优先级：
+以免多处副本产生偏差。长期遐想与产品思考见 [ideas/](ideas/README.md)，**不进入路线图**，验证后才考虑提炼。当前优先级：
 
 1. 收尾网络工具页去重（公共组件，见 08 第六节「尚未做」）
 2. 继续 DI：把 `Tools.Global.*` 调用逐步迁为构造函数注入
