@@ -46,6 +46,7 @@
       BorderThickness="0"
       ItemsSource="{Binding Items}"
       PreviewKeyDown="MainList_PreviewKeyDown"
+      PreviewMouseRightButtonDown="MainList_PreviewMouseRightButtonDown"
       ScrollViewer.CanContentScroll="True"
       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
       ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -57,6 +58,7 @@
     >
       <ListBox.ContextMenu>
         <ContextMenu>
+          <MenuItem Click="CopyCurrentLine_Click" Header="{DynamicResource CopyCurrentLine}" />
           <MenuItem Click="CopySelectedLines_Click" Header="{DynamicResource CopySelectedLines}" />
           <MenuItem Click="SelectAllLog_Click" Header="{DynamicResource SelectAllLog}" />
           <Separator />

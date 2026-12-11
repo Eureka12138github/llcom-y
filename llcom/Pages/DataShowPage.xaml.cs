@@ -24,6 +24,8 @@ public partial class DataShowPage : Page
     private DataShowViewModel _vm = null!;
     private bool loaded = false;
     private bool _logRowSelectionActive;
+    private bool _logAutoScroll = true;
+    private DataShowItem? _contextLogItem;
 
     // 日志底栏低于该宽度时，常显图标折叠成「⋯」菜单（右下角悬停工具组约 80px）
     private const double LogBarCollapseMinWidth = 400;
@@ -69,11 +71,16 @@ public partial class DataShowPage : Page
             MainTextBox.Visibility = pack ? Visibility.Collapsed : Visibility.Visible;
         };
         //分包模式新增条目后滚动到底部（虚拟化列表直接按索引滚动，避免按对象查找的 O(n) 开销）
+        //只有用户本来就在底部附近时才自动跟随；向上翻历史时不再被强制拉回底部。
         _vm.ScrollRequested += () =>
         {
-            if (!_vm.LockLog)
+            if (!_vm.LockLog && _logAutoScroll)
                 ScrollListToEnd();
         };
+        MainList.AddHandler(
+            ScrollViewer.ScrollChangedEvent,
+            new ScrollChangedEventHandler(MainList_ScrollChanged)
+        );
 
         //批量裁剪会触发一次 Reset：锁定视图时尽量恢复滚动位置与选中项
         _vm.TrimStarting += _ => CaptureViewStateBeforeTrim();
@@ -166,6 +173,24 @@ public partial class DataShowPage : Page
         );
     }
 
+    /// <summary>
+    /// 只在用户自己滚动时更新“是否继续跟随底部”：
+    /// 新增条目也会改变 ExtentHeight，不能用它判断用户是否翻到了历史里。
+    /// </summary>
+    private void MainList_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (e.ExtentHeightChange != 0)
+            return;
+        _logAutoScroll = IsListAtBottom();
+    }
+
+    private bool IsListAtBottom()
+    {
+        var scrollViewer = FindVisualChild<ScrollViewer>(MainList);
+        return scrollViewer == null
+            || scrollViewer.VerticalOffset >= scrollViewer.ScrollableHeight - 1;
+    }
+
     /// <summary>按索引滚动到列表末尾（避免 ScrollIntoView 按对象查找的 O(n) 开销）。</summary>
     private void ScrollListToEnd()
     {
@@ -249,6 +274,8 @@ public partial class DataShowPage : Page
     private void LockLogButton_Click(object sender, RoutedEventArgs e)
     {
         _vm.LockLog = !_vm.LockLog;
+        if (!_vm.LockLog)
+            _logAutoScroll = true;
     }
 
     /// <summary>清空日志显示（与主窗口 ☰ 里原来的“清空日志”同一动作）</summary>
@@ -472,6 +499,27 @@ public partial class DataShowPage : Page
         _logRowSelectionActive = true;
         MainList.Focus();
         e.Handled = true;
+    }
+
+    private void MainList_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _contextLogItem = null;
+        if (
+            e.OriginalSource is DependencyObject source
+            && ItemsControl.ContainerFromElement(MainList, source) is ListBoxItem item
+            && item.DataContext is DataShowItem data
+        )
+        {
+            _contextLogItem = data;
+            item.IsSelected = true;
+            _logRowSelectionActive = true;
+        }
+    }
+
+    private void CopyCurrentLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (_contextLogItem != null)
+            CopyLines(new[] { GetItemText(_contextLogItem) });
     }
 
     private void CopySelectedLines_Click(object sender, RoutedEventArgs e) => CopySelectedLines();
