@@ -458,6 +458,7 @@
     <system:String x:Key="Dlt645DataIdentifierHexTip">4 bytes of hex, up to 8 characters</system:String>
     <system:String x:Key="Dlt645InvalidControlCode">Control code must be 1 byte of hex</system:String>
     <system:String x:Key="CopyAllLog">Copy all</system:String>
+    <system:String x:Key="CopyCurrentLine">Copy this line</system:String>
     <system:String x:Key="CopySelectedLines">Copy selected lines</system:String>
     <system:String x:Key="SelectAllLog">Select all</system:String>
     <system:String x:Key="Dlt645ReadAddressButton">Read meter address</system:String>
@@ -549,6 +550,8 @@
     <system:String x:Key="CalculatorBits32">32 bit</system:String>
     <system:String x:Key="CalculatorBits64">64 bit</system:String>
     <system:String x:Key="CalculatorFloat">Floating point</system:String>
+    <system:String x:Key="CalculatorFloatToHex">Float → HEX</system:String>
+    <system:String x:Key="CalculatorFloatToHexHint">Enter a decimal float (negative values and decimals are supported); the bytes are output in the endianness selected above.</system:String>
     <system:String x:Key="CalculatorBigEndian">Big-endian</system:String>
     <system:String x:Key="CalculatorLittleEndian">Little-endian</system:String>
     <system:String x:Key="CalculatorEndianHint">FLOAT32 accepts up to 8 hex digits, FLOAT64 up to 16 (0-9 / A-F); big-endian means the high byte comes first.</system:String>

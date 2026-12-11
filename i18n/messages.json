@@ -1847,6 +1847,10 @@
       "zh-CN": "复制全部",
       "en-US": "Copy all"
     },
+    "CopyCurrentLine": {
+      "zh-CN": "复制此行",
+      "en-US": "Copy this line"
+    },
     "CopySelectedLines": {
       "zh-CN": "复制选中行",
       "en-US": "Copy selected lines"
@@ -2210,6 +2214,14 @@
     "CalculatorFloat": {
       "zh-CN": "浮点数解析",
       "en-US": "Floating point"
+    },
+    "CalculatorFloatToHex": {
+      "zh-CN": "十进制浮点 → HEX",
+      "en-US": "Float → HEX"
+    },
+    "CalculatorFloatToHexHint": {
+      "zh-CN": "输入十进制浮点数（支持负数与小数），按上面的端序输出 FLOAT32/FLOAT64 的十六进制字节。",
+      "en-US": "Enter a decimal float (negative values and decimals are supported); the bytes are output in the endianness selected above."
     },
     "CalculatorBigEndian": {
       "zh-CN": "大端",

@@ -115,6 +115,67 @@ namespace llcom.Tests
         }
 
         [Fact]
+        public void FormatFloat_NegativeValuesAndSpacedInput()
+        {
+            Assert.Equal("-1", CalculatorMath.FormatFloat("BF800000", 4, true, out var ok1));
+            Assert.True(ok1);
+            Assert.Equal("-1", CalculatorMath.FormatFloat("BF 80 00 00", 4, true, out var ok2));
+            Assert.True(ok2);
+            Assert.Equal("-1", CalculatorMath.FormatFloat("000080BF", 4, false, out var ok3));
+            Assert.True(ok3);
+        }
+
+        [Fact]
+        public void FormatFloatToHex_BigAndLittleEndian()
+        {
+            Assert.Equal(
+                "3F 80 00 00",
+                CalculatorMath.FormatFloatToHex("1", 4, true, out var ok1)
+            );
+            Assert.True(ok1);
+            Assert.Equal(
+                "00 00 80 3F",
+                CalculatorMath.FormatFloatToHex("1", 4, false, out var ok2)
+            );
+            Assert.True(ok2);
+            Assert.Equal(
+                "BF 80 00 00",
+                CalculatorMath.FormatFloatToHex("-1", 4, true, out var ok3)
+            );
+            Assert.True(ok3);
+        }
+
+        [Fact]
+        public void FormatFloatToHex_DoubleAndInvalid()
+        {
+            Assert.Equal(
+                "3F F0 00 00 00 00 00 00",
+                CalculatorMath.FormatFloatToHex("1", 8, true, out var ok1)
+            );
+            Assert.True(ok1);
+            Assert.Equal(
+                "—",
+                CalculatorMath.FormatFloatToHex("not a number", 4, true, out var ok2)
+            );
+            Assert.False(ok2);
+            Assert.Equal(
+                "—",
+                CalculatorMath.FormatFloatToHex("  ", 4, true, out var ok3)
+            );
+            Assert.True(ok3);
+        }
+
+        [Fact]
+        public void FloatToHex_RoundTripsThroughFormatFloat()
+        {
+            var hex = CalculatorMath.FormatFloatToHex("3.14159", 4, true, out var ok1);
+            Assert.True(ok1);
+            var text = CalculatorMath.FormatFloat(hex, 4, true, out var ok2);
+            Assert.True(ok2);
+            Assert.StartsWith("3.14159", text);
+        }
+
+        [Fact]
         public void FormatFloat_RejectsInvalidHex()
         {
             Assert.Equal("—", CalculatorMath.FormatFloat("XYZ", 4, true, out var ok));

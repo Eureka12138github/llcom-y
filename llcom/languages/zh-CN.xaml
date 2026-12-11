@@ -458,6 +458,7 @@
     <system:String x:Key="Dlt645DataIdentifierHexTip">4 字节 HEX，最多 8 个字符</system:String>
     <system:String x:Key="Dlt645InvalidControlCode">控制码必须是 1 字节 HEX</system:String>
     <system:String x:Key="CopyAllLog">复制全部</system:String>
+    <system:String x:Key="CopyCurrentLine">复制此行</system:String>
     <system:String x:Key="CopySelectedLines">复制选中行</system:String>
     <system:String x:Key="SelectAllLog">全选</system:String>
     <system:String x:Key="Dlt645ReadAddressButton">读取表地址</system:String>
@@ -549,6 +550,8 @@
     <system:String x:Key="CalculatorBits32">32 位</system:String>
     <system:String x:Key="CalculatorBits64">64 位</system:String>
     <system:String x:Key="CalculatorFloat">浮点数解析</system:String>
+    <system:String x:Key="CalculatorFloatToHex">十进制浮点 → HEX</system:String>
+    <system:String x:Key="CalculatorFloatToHexHint">输入十进制浮点数（支持负数与小数），按上面的端序输出 FLOAT32/FLOAT64 的十六进制字节。</system:String>
     <system:String x:Key="CalculatorBigEndian">大端</system:String>
     <system:String x:Key="CalculatorLittleEndian">小端</system:String>
     <system:String x:Key="CalculatorEndianHint">FLOAT32 最多 8 位十六进制，FLOAT64 最多 16 位（仅 0-9 / A-F）；大端为高位字节在前。</system:String>

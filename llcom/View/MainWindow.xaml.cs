@@ -349,6 +349,20 @@ public partial class MainWindow : Window
         if (Dispatcher.HasShutdownStarted)
             return;
 
+        // 645 解码未开启时不需要每包跳 UI 线程：Logger 内部会入队，由
+        // DataShowViewModel 批量刷新。高频小包时这能省掉大量 Dispatcher 任务。
+        if (!Dlt645ReceiveOptions.Enabled)
+        {
+            bool hasPending645;
+            lock (_dlt645LogLock)
+                hasPending645 = _dlt645LogDecoder.HasPending;
+            if (!hasPending645)
+            {
+                Tools.Logger.ShowData(data, false);
+                return;
+            }
+        }
+
         // 645 解码需要缓冲/切帧，放到 UI 线程统一处理；主日志仍由 Logger 输出。
         Dispatcher.BeginInvoke(new Action(() => ProcessReceivedData(data)));
     }

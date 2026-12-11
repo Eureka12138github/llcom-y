@@ -3,6 +3,9 @@
 > 状态：上游重构（`origin/refactor`）与「继续重构」的**工程化阶段**（`feature/refactor-continue`）均已完成。
 > 本文档给出**当前路线图**与**操作流程**；已完成记录见 [07-refactor-continue-status.md](07-refactor-continue-status.md)，
 > 质量改进项见 [08-code-quality-audit.md](08-code-quality-audit.md)。
+>
+> 横向工程能力计划：**Project Atlas**（AI 辅助开发下的项目认知范式）见
+> [22-project-atlas-plan.md](22-project-atlas-plan.md)；它不绑定 LLCOM-Y，优先级高于普通功能优化。
 
 ## 一、阶段状态速览
 
