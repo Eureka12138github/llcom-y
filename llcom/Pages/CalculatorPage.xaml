@@ -397,7 +397,6 @@
             <TextBox
               x:Name="Float32Input"
               Grid.Column="1"
-              MaxLength="8"
               Height="26"
               Margin="0,0,0,2"
               VerticalContentAlignment="Center"
@@ -433,7 +432,6 @@
             <TextBox
               x:Name="Float64Input"
               Grid.Column="1"
-              MaxLength="16"
               Height="26"
               Margin="0,0,0,2"
               VerticalContentAlignment="Center"
@@ -477,6 +475,113 @@
             FontSize="11"
             Foreground="{DynamicResource Brush.Foreground.Subtle}"
             Text="{DynamicResource CalculatorEndianHint}"
+            TextWrapping="Wrap"
+          />
+
+          <TextBlock
+            Margin="0,10,0,4"
+            Style="{StaticResource SectionTitle}"
+            Text="{DynamicResource CalculatorFloatToHex}"
+          />
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="58" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="FLOAT32" />
+            <TextBox
+              x:Name="Float32ToHexInput"
+              Grid.Column="1"
+              Height="26"
+              Margin="0,0,0,2"
+              VerticalContentAlignment="Center"
+              FontFamily="Consolas"
+              TextChanged="FloatToHexInput_TextChanged"
+            />
+            <TextBlock
+              Grid.Row="1"
+              Margin="0,0,6,0"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Foreground="{DynamicResource Brush.Foreground.Muted}"
+              Text="→"
+            />
+            <TextBox
+              x:Name="Float32ToHexResult"
+              Grid.Row="1"
+              Grid.Column="1"
+              MinHeight="20"
+              Style="{StaticResource ValueBox}"
+            />
+            <Button
+              Grid.Row="1"
+              Grid.Column="2"
+              AutomationProperties.AutomationId="CopyFloat32HexButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=Float32ToHexResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="58" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="FLOAT64" />
+            <TextBox
+              x:Name="Float64ToHexInput"
+              Grid.Column="1"
+              Height="26"
+              Margin="0,0,0,2"
+              VerticalContentAlignment="Center"
+              FontFamily="Consolas"
+              TextChanged="FloatToHexInput_TextChanged"
+            />
+            <TextBlock
+              Grid.Row="1"
+              Margin="0,0,6,0"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Foreground="{DynamicResource Brush.Foreground.Muted}"
+              Text="→"
+            />
+            <TextBox
+              x:Name="Float64ToHexResult"
+              Grid.Row="1"
+              Grid.Column="1"
+              MinHeight="20"
+              Style="{StaticResource ValueBox}"
+            />
+            <Button
+              Grid.Row="1"
+              Grid.Column="2"
+              AutomationProperties.AutomationId="CopyFloat64HexButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=Float64ToHexResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <TextBlock
+            Margin="0,4,0,0"
+            FontSize="11"
+            Foreground="{DynamicResource Brush.Foreground.Subtle}"
+            Text="{DynamicResource CalculatorFloatToHexHint}"
             TextWrapping="Wrap"
           />
         </StackPanel>

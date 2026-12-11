@@ -184,6 +184,58 @@ internal static class CalculatorMath
             : BitConverter.ToDouble(bytes, 0).ToString("G17", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// 把十进制浮点文本转换为 4/8 字节十六进制；大端时最高字节在前。
+    /// 空输入返回占位符并保持 ok=true；非法输入返回占位符且 ok=false。
+    /// </summary>
+    public static string FormatFloatToHex(
+        string text,
+        int byteCount,
+        bool bigEndian,
+        out bool ok
+    )
+    {
+        ok = true;
+        if (string.IsNullOrWhiteSpace(text))
+            return "—";
+
+        if (
+            !double.TryParse(
+                text.Trim(),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var value
+            )
+        )
+        {
+            ok = false;
+            return "—";
+        }
+
+        byte[] bytes;
+        if (byteCount == 4)
+            bytes = BitConverter.GetBytes((float)value);
+        else if (byteCount == 8)
+            bytes = BitConverter.GetBytes(value);
+        else
+        {
+            ok = false;
+            return "—";
+        }
+
+        if (bigEndian)
+            Array.Reverse(bytes);
+
+        var builder = new StringBuilder(bytes.Length * 3);
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            if (i > 0)
+                builder.Append(' ');
+            builder.Append(bytes[i].ToString("X2", CultureInfo.InvariantCulture));
+        }
+        return builder.ToString();
+    }
+
     /// <summary>执行位运算并按位宽截断，返回 false 表示运算符不支持。</summary>
     public static bool TryApplyBitOp(
         ulong value,

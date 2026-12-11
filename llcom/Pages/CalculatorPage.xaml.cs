@@ -20,7 +20,6 @@ public partial class CalculatorPage : Page
     private int _inputBase = 16;
     private bool _ready;
     private bool _suppressInput;
-    private bool _suppressFloat;
 
     //复制成功后的短暂反馈（绿色对勾 + 「已复制」提示）
     private readonly DispatcherTimer _copyFeedbackTimer = new()
@@ -45,6 +44,7 @@ public partial class CalculatorPage : Page
         UpdateDisplays();
         UpdateInputText();
         UpdateFloatResults();
+        UpdateFloatToHexResults();
     }
 
     private ulong Mask => CalculatorMath.Mask(_width);
@@ -103,29 +103,30 @@ public partial class CalculatorPage : Page
 
     private void FloatInput_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!_ready || _suppressFloat)
+        if (!_ready)
             return;
 
-        if (sender is TextBox box)
-        {
-            var maxDigits = ReferenceEquals(box, Float32Input) ? 8 : 16;
-            var sanitized = CalculatorMath.SanitizeHex(box.Text, maxDigits);
-            if (!string.Equals(sanitized, box.Text, StringComparison.Ordinal))
-            {
-                _suppressFloat = true;
-                box.Text = sanitized;
-                box.CaretIndex = sanitized.Length;
-                _suppressFloat = false;
-            }
-        }
-
+        //不要在 TextChanged 里反复改写输入文本：WPF 的 MaxLength、光标位置和
+        //重入事件叠加时，长按按键可能触发异常。解析函数会自行忽略空格/分隔符，
+        //非法输入只显示「—」。
         UpdateFloatResults();
+    }
+
+    private void FloatToHexInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_ready)
+            return;
+
+        UpdateFloatToHexResults();
     }
 
     private void Endian_Checked(object sender, RoutedEventArgs e)
     {
         if (_ready)
+        {
             UpdateFloatResults();
+            UpdateFloatToHexResults();
+        }
     }
 
     private void ExpressionBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -269,6 +270,24 @@ public partial class CalculatorPage : Page
         );
         Float64Result.Text = CalculatorMath.FormatFloat(
             Float64Input.Text,
+            8,
+            bigEndian,
+            out _
+        );
+    }
+
+    private void UpdateFloatToHexResults()
+    {
+        var bigEndian = BigEndianRadio.IsChecked == true;
+
+        Float32ToHexResult.Text = CalculatorMath.FormatFloatToHex(
+            Float32ToHexInput.Text,
+            4,
+            bigEndian,
+            out _
+        );
+        Float64ToHexResult.Text = CalculatorMath.FormatFloatToHex(
+            Float64ToHexInput.Text,
             8,
             bigEndian,
             out _
