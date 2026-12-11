@@ -26,6 +26,7 @@
 | [20-log-format-hex-string-plan.md](20-log-format-hex-string-plan.md) | 日志文件区分 Hex / 字符串与 TX/RX 方向的改进计划：现状、原因、两种格式方案与验收标准（**仅计划，未改代码**） | 改进日志可读性时 |
 | [21-verification-playbook.md](21-verification-playbook.md) | Agent 可用的验证手段、限制、自动/手动分工约定与标准模板 | 每次改动后决定怎么验证 |
 | [22-project-atlas-plan.md](22-project-atlas-plan.md) | Project Atlas：AI 辅助开发下的项目认知范式规划（分层地图、证据链、变更影响、理解门禁；**仅规划**） | 建立可复用的项目上手范式时 |
+| [ideas/](ideas/README.md) | 想法与遐想：未立项、未验证、可能不做的方向（**不是计划**，验证后才考虑提炼） | 记录/回顾长期想法 |
 | [improvements/](improvements/README.md) | 使用过程中的需求、体验问题与优化方向记录（持续收集） | 记录/评估改进建议 |
 
 ## 分支说明
