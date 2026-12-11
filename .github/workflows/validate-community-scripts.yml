@@ -4,9 +4,13 @@ on:
   push:
     paths:
       - "community-scripts/**"
+      - ".github/scripts/**"
+      - ".github/workflows/validate-community-scripts.yml"
   pull_request:
     paths:
       - "community-scripts/**"
+      - ".github/scripts/**"
+      - ".github/workflows/validate-community-scripts.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +22,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Test community script import naming
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
 
       - name: Validate index.json
         shell: pwsh

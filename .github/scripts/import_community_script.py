@@ -139,11 +139,26 @@ def parse_form(body: str) -> dict[str, object]:
 
 
 def slugify(name: str, fallback: str) -> str:
-    normalized = unicodedata.normalize("NFKD", name)
-    ascii_name = normalized.encode("ascii", "ignore").decode("ascii")
-    slug = re.sub(r"[^a-zA-Z0-9]+", "-", ascii_name).strip("-").lower()
-    slug = slug[:60].strip("-")
-    return slug or fallback
+    """Build a safe file stem while preserving non-ASCII script names.
+
+    The old implementation removed every non-ASCII character, so a Chinese
+    submission name became an empty string and fell back to ``script-N``.
+    Keep the submitted name, replace only characters that are unsafe in a
+    repository path, and use the fallback only when nothing remains.
+    """
+    normalized = unicodedata.normalize("NFKC", name or "")
+    # Invalid on Windows / problematic in URLs or git paths.
+    normalized = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]+', "-", normalized)
+    normalized = re.sub(r"\s+", "-", normalized)
+    normalized = re.sub(r"-{2,}", "-", normalized).strip(" .-")
+    if not normalized:
+        return fallback
+
+    # Keep filenames comfortably below filesystem/path limits.
+    while len(normalized.encode("utf-8")) > 80:
+        normalized = normalized[:-1]
+    normalized = normalized.rstrip(" .-")
+    return normalized or fallback
 
 
 def choose_file_name(slug: str, existing_files: set[str]) -> str:
