@@ -34,6 +34,10 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # Gitee 镜像发布用；未配置该 Secret 时下面的 Gitee 发布步骤会被跳过
+      # 需在仓库 Settings → Secrets and variables → Actions 新建 GITEE_TOKEN（Gitee 私人令牌，勾选 projects 权限）
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
 
     steps:
       - name: Checkout
@@ -128,3 +132,17 @@ jobs:
             temp/autoUpdate-x86.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # -------- Gitee mirror release (tags only) --------
+      # Gitee Go 只有 Linux 构建环境，WPF(net462) 无法在那里构建；
+      # 构建仍在本工作流完成，这里把 zip 同步发布到 Gitee 发行版，供 Gitee 侧下载。
+      - name: Publish Gitee Release
+        if: startsWith(github.ref, 'refs/tags/') && env.GITEE_TOKEN != ''
+        shell: pwsh
+        run: |
+          ./scripts/gitee-release.ps1 `
+            -Tag "${{ github.ref_name }}" `
+            -Owner eurekashadow `
+            -Repo llcom-y `
+            -BodyFile CHANGES.md `
+            -Files temp/llcom-y-x64.zip, temp/llcom-y-x86.zip
