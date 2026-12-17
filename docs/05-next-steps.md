@@ -40,7 +40,8 @@
 
 1. 合并到 `master`。
 2. 打 tag → CI 自动构建 Release 并打包 zip（`.github/workflows/build.yml`）。
-3. 发布到 GitHub Releases，并更新 `changelog/autoUpdate.xml`（AutoUpdater.NET 检查更新用）。
+3. 发布到 GitHub Releases，并更新 `changlog/autoUpdate.xml`（AutoUpdater.NET 检查更新用；该文件仅作当前最新版本的模板，实际清单由 CI 随 Release 生成）。
+4. Gitee 镜像：`git push gitee master`、`git push gitee --tags` 同步源码与 tag；tag 构建完成后 CI 自动把 zip 同步发布到 Gitee 发行版（`scripts/gitee-release.ps1`，需 GitHub 仓库 Secret `GITEE_TOKEN`）。构建仍在 GitHub Actions 的 windows-latest 完成——Gitee Go 只有 Linux 构建环境，WPF / .NET Framework 4.6.2 无法在那里构建；程序内自动更新仍指向 GitHub Releases。
 
 ## 五、历史评估归档（结论已定，勿重复评估）
 
@@ -65,4 +66,5 @@
 
 - [ ] **在线脚本列表的数据源**：`Services/OnlineScriptService` 目前从 `https://llcom.papapoi.com/token.txt` 拉取（仅打开「在线脚本」页时才请求）。发布前决定：改为自己的静态文件/仓库，或保留并在页面/README 注明「数据来自上游 LLCOM」。
 - [ ] （建议）发布 zip 内一并附带 `LICENSE` 与 `CHANGES.md`：Apache-2.0 要求随分发提供许可证副本，并保留版权/归属声明。
+- [ ] **使用统计（百度统计路线 A）**：统计页部署与 site id 就绪后接入客户端（见 [23-baidu-tongji-plan.md](23-baidu-tongji-plan.md)），之后再打 tag 发布 `v2.0.0.7`（当前 `master` 已含 2.0.0.7 代码与版本号改动，暂未打 tag）。
 - ⏸ **MSIX / 安装包：暂缓**（2026-10-18 决定）。不上架微软商店、不发布 MSIX；`WapProj` 原样保留，身份已修正（不再冒用原作者商店身份），签名未启用，仓库内不保存证书。将来需要时见 [13-msix-packaging.md](13-msix-packaging.md)（`WapProj/make-cert.ps1` 可一键重建证书）。
