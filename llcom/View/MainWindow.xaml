@@ -1561,6 +1561,7 @@
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ComboBox
               Name="ToolSelector"
@@ -1599,9 +1600,35 @@
                 </fa:FontAwesome.Style>
               </fa:FontAwesome>
             </ToggleButton>
+            <Button
+              Name="FloatToolButton"
+              Grid.Column="2"
+              AutomationProperties.Name="{DynamicResource ToolFloatPin}"
+              Click="FloatToolButton_Click"
+              Style="{StaticResource ToolFloatButton}"
+              ToolTip="{DynamicResource ToolFloatPin}"
+            >
+              <fa:FontAwesome
+                FontSize="14"
+                Foreground="{DynamicResource Brush.Foreground.Muted}"
+                Icon="ThumbTack"
+              />
+            </Button>
           </Grid>
-          <!--  工具页面由 ToolCatalog 在启动时创建并一次性 Navigate  -->
-          <Grid Name="ToolPageHost" Grid.Row="1" />
+          <!--  工具页面由 ToolCatalog 在启动时创建并一次性 Navigate；固定为悬浮窗时移出本容器  -->
+          <Grid Name="ToolPageHost" Grid.Row="1">
+            <TextBlock
+              Name="ToolDockPlaceholder"
+              Margin="16"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Foreground="{DynamicResource Brush.Foreground.Muted}"
+              Text="{DynamicResource ToolFloatAllPinnedHint}"
+              TextAlignment="Center"
+              TextWrapping="Wrap"
+              Visibility="Collapsed"
+            />
+          </Grid>
         </Grid>
       </TabItem>
       <TabItem Header="{DynamicResource AboutCard}">

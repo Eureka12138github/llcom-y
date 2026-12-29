@@ -2356,6 +2356,19 @@ public partial class PlotPage : Page
     private void PlotToggleButton_Click(object sender, RoutedEventArgs e) =>
         SetPlotEnabled(!_plotEnabled);
 
+    /// <summary>当前是否处于「开始绘制」状态（供主窗口固定/收回悬浮窗时判断是否需要恢复绘制）。</summary>
+    internal bool PlotEnabled => _plotEnabled;
+
+    /// <summary>
+    /// 页面从侧边栏移到悬浮窗（或收回）后会重新加载并停止绘制，
+    /// 由主窗口在重新可见后调用以自动恢复之前的绘制状态。
+    /// </summary>
+    internal void ResumeAfterReparent()
+    {
+        if (!_plotEnabled)
+            SetPlotEnabled(true);
+    }
+
     private void SetPlotEnabled(bool enabled)
     {
         //停止/重新开始绘制时自动退出测量，避免旧测量线与新数据错位

@@ -1015,12 +1015,28 @@
       "en-US": "Tools"
     },
     "ToolPin": {
-      "zh-CN": "置顶当前工具",
-      "en-US": "Pin current tool"
+      "zh-CN": "收藏并置顶到工具列表",
+      "en-US": "Favorite (pin to top of tool list)"
     },
     "ToolUnpin": {
-      "zh-CN": "取消置顶",
-      "en-US": "Unpin current tool"
+      "zh-CN": "取消收藏（移出工具列表置顶）",
+      "en-US": "Unfavorite (remove from tool list top)"
+    },
+    "ToolFloatPin": {
+      "zh-CN": "固定为悬浮窗（始终置顶）",
+      "en-US": "Pin as floating window (always on top)"
+    },
+    "ToolFloatDock": {
+      "zh-CN": "收回侧边栏",
+      "en-US": "Dock to sidebar"
+    },
+    "ToolFloatWindowTitle": {
+      "zh-CN": "悬浮置顶 · {0}",
+      "en-US": "Pinned · {0}"
+    },
+    "ToolFloatAllPinnedHint": {
+      "zh-CN": "所有小工具都已固定为悬浮窗，关闭悬浮窗即可收回侧边栏",
+      "en-US": "All tools are pinned as floating windows. Close a floating window to dock it back to the sidebar."
     },
     "EncodingToolsTab": {
       "zh-CN": "编码转换工具",

@@ -424,6 +424,7 @@
           Style="{StaticResource HelpSection}"
         >
           <StackPanel>
+            <TextBlock Style="{StaticResource HelpLi}" Text="· 顶部工具栏：星标按钮收藏当前工具并置顶到下拉列表；星标右侧的图钉按钮把当前工具固定为始终置顶的悬浮窗（可同时固定多个工具，页面内容与解析结果保留），侧边栏自动切回上一个未固定工具；从下拉再选已固定工具会激活其悬浮窗；点悬浮窗的「收回侧边栏」或关闭窗口即回到侧边栏并自动选中；曲线页固定或收回时若正在绘制会自动继续；悬浮窗不随主窗口最小化隐藏，关闭主窗口时一并关闭。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· TCP测试：借助 netlab.luatos.com 创建公网 TCP/UDP/SSL 服务端供设备连接（地址会显示出来）；可给在线客户端发送、踢除。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· TCP本地监听：在本机 IP/端口上开 TCP 服务器，广播给所有已连接客户端。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· UDP本地监听：在本机 IP/端口上开 UDP 服务器接收数据。" />
@@ -835,6 +836,7 @@
           Style="{StaticResource HelpSection}"
         >
           <StackPanel>
+            <TextBlock Style="{StaticResource HelpLi}" Text="· Top toolbar: the star button favorites the current tool and pins it to the top of the dropdown list; the thumbtack button to its right pins the current tool as an always-on-top floating window (multiple tools can be pinned at once and page content/parse results are preserved), and the sidebar switches back to the previous unpinned tool; selecting a pinned tool from the dropdown activates its floating window; click Dock to sidebar in the floating window or close it to return the tool to the sidebar and select it; if the plot page was actively plotting when pinning/docking, it resumes automatically; floating windows stay visible when the main window is minimized and close together with the main window." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· TCP test: creates a public TCP/UDP/SSL server via netlab.luatos.com for devices to connect to (the address is shown); you can send to and kick online clients." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Local TCP listener: opens a TCP server on a local IP/port and broadcasts to all connected clients." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Local UDP listener: opens a UDP server on a local IP/port to receive data." />

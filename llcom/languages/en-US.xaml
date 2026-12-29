@@ -255,8 +255,12 @@
     <system:String x:Key="ShowSymbolIconTip">Replace invisible characters (UTF-8 only)</system:String>
     <system:String x:Key="DisableLogIconTip">Stop / resume log printing</system:String>
     <system:String x:Key="ToolsTab">Tools</system:String>
-    <system:String x:Key="ToolPin">Pin current tool</system:String>
-    <system:String x:Key="ToolUnpin">Unpin current tool</system:String>
+    <system:String x:Key="ToolPin">Favorite (pin to top of tool list)</system:String>
+    <system:String x:Key="ToolUnpin">Unfavorite (remove from tool list top)</system:String>
+    <system:String x:Key="ToolFloatPin">Pin as floating window (always on top)</system:String>
+    <system:String x:Key="ToolFloatDock">Dock to sidebar</system:String>
+    <system:String x:Key="ToolFloatWindowTitle">Pinned · {0}</system:String>
+    <system:String x:Key="ToolFloatAllPinnedHint">All tools are pinned as floating windows. Close a floating window to dock it back to the sidebar.</system:String>
     <system:String x:Key="EncodingToolsTab">Encoding Converter</system:String>
     <system:String x:Key="EncodingToolsJobs">Jobs</system:String>
     <system:String x:Key="EncodingToolsAddJob">Add a job</system:String>

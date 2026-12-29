@@ -38,6 +38,7 @@ using llcom.Services;
 using llcom.Services.Dlt645;
 using llcom.Services.Tooling;
 using llcom.Tools;
+using llcom.View;
 using llcom.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
@@ -77,6 +78,25 @@ public partial class MainWindow : Window
 
     /// <summary>重建工具下拉时抑制 SelectionChanged 写盘。</summary>
     private bool _suppressToolSelectionSave;
+
+    /// <summary>已固定为悬浮窗的工具：工具 Id → 悬浮窗（同一工具最多一个窗口）。</summary>
+    private readonly Dictionary<string, ToolFloatWindow> _toolFloatWindows = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    /// <summary>侧边栏最近停留过的工具 Id（头部最新），用于固定/收回后切回合适工具。</summary>
+    private readonly List<string> _dockedToolHistory = new();
+
+    /// <summary>本次运行内悬浮窗位置尺寸记忆（按工具 Id）。</summary>
+    private readonly Dictionary<string, Rect> _toolFloatBounds = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    /// <summary>悬浮窗关闭前曲线页正在绘制：收回侧边栏后自动恢复绘制。</summary>
+    private readonly HashSet<string> _plotResumeOnDock = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>主窗口正在关闭：悬浮窗随主窗关闭时不再把页面放回侧边栏。</summary>
+    private bool _closingMainWindow;
 
     /// <summary>Lua 编辑器折叠刷新定时器（原为后台线程 + 忙等，改 UI 定时器）</summary>
     private readonly System.Windows.Threading.DispatcherTimer _foldingTimer =
@@ -449,6 +469,7 @@ public partial class MainWindow : Window
     /// <param name="e"></param>
     private void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
+        _closingMainWindow = true;
         Tools.Global.setting.windowLeft = this.Left;
         Tools.Global.setting.windowTop = this.Top;
         Tools.Global.setting.windowWidth = this.Width;
@@ -469,7 +490,7 @@ public partial class MainWindow : Window
         NotificationService.NoticeAdded -= NotificationService_NoticeAdded;
         NotificationService.UnreadChanged -= NotificationService_UnreadChanged;
         Activated -= MainWindow_Activated;
-        foreach (Window win in App.Current.Windows)
+        foreach (Window win in App.Current.Windows.Cast<Window>().ToList())
         {
             if (win != this)
             {
@@ -825,20 +846,43 @@ public partial class MainWindow : Window
     }
 
     /// <summary>工具选择器：切换到对应工具页（各页在 Window_Loaded 已 Navigate 一次，这里只切可见性）。</summary>
-    private void ToolSelector_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+    private void ToolSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressToolSelectionSave)
+            return;
         ApplyToolSelection();
+    }
 
     private void ApplyToolSelection()
     {
         var selected = CurrentTool;
+        if (selected != null && IsToolFloating(selected))
+        {
+            // 选到已固定工具：激活其悬浮窗，侧边栏继续显示上一个未固定的工具
+            ActivateToolFloatWindow(selected);
+            RestoreDockedToolSelection(selected.Id);
+            return;
+        }
+
         foreach (var (tool, frame) in _toolPages)
         {
+            if (IsToolFloating(tool))
+                continue;
             frame.Visibility = ReferenceEquals(tool, selected)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
 
+        ToolDockPlaceholder.Visibility =
+            selected == null && _toolFloatWindows.Count > 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
         UpdatePinButton(selected);
+        UpdateFloatButton(selected);
+
+        if (selected != null)
+            RememberDockedTool(selected.Id);
 
         if (_suppressToolSelectionSave || selected == null)
             return;
@@ -874,6 +918,273 @@ public partial class MainWindow : Window
 
         _toolIndexStore.Save(_toolIndex);
         RebuildToolSelector(tool.Id);
+    }
+
+    private void UpdateFloatButton(ToolDefinition? tool)
+    {
+        FloatToolButton.IsEnabled = tool != null;
+    }
+
+    private void FloatToolButton_Click(object sender, RoutedEventArgs e)
+    {
+        var tool = CurrentTool;
+        if (tool == null)
+            return;
+        if (IsToolFloating(tool))
+            ActivateToolFloatWindow(tool);
+        else
+            PinToolToFloatWindow(tool);
+    }
+
+    /// <summary>把当前工具页移出侧边栏，装入始终置顶的悬浮窗；侧边栏自动切到上一个未固定工具。</summary>
+    private void PinToolToFloatWindow(ToolDefinition tool)
+    {
+        if (IsToolFloating(tool))
+        {
+            ActivateToolFloatWindow(tool);
+            return;
+        }
+        var entry = FindToolPage(tool);
+        if (entry == null)
+            return;
+        var frame = entry.Value.Frame;
+
+        // 移出侧边栏会让曲线页判定为不可见并停止绘制，先记下是否需要在新窗口里继续绘制
+        var plotWasRunning = frame.Content is Pages.PlotPage plot && plot.PlotEnabled;
+
+        ToolPageHost.Children.Remove(frame);
+        frame.Visibility = Visibility.Visible;
+
+        var window = new ToolFloatWindow(tool, frame);
+        window.SetToolTitle(ResolveToolTitle(tool));
+        ApplyFloatWindowBounds(window, tool.Id);
+        window.Closing += (_, _) => RememberFloatWindowState(window);
+        window.Closed += ToolFloatWindow_Closed;
+        _toolFloatWindows[tool.Id] = window;
+        window.Show();
+
+        SchedulePlotResume(frame, plotWasRunning);
+
+        RestoreDockedToolSelection(tool.Id);
+        window.Activate();
+    }
+
+    /// <summary>悬浮窗关闭（关闭按钮或「收回侧边栏」）后把工具页放回侧边栏并选中。</summary>
+    private void ToolFloatWindow_Closed(object? sender, EventArgs e)
+    {
+        if (sender is not ToolFloatWindow window)
+            return;
+        var tool = window.Tool;
+        _toolFloatWindows.Remove(tool.Id);
+        var plotWasRunning = _plotResumeOnDock.Remove(tool.Id);
+
+        var frame = window.Page;
+        window.DetachContent();
+
+        if (_closingMainWindow || Tools.Global.isMainWindowsClosed)
+            return;
+
+        ToolPageHost.Children.Add(frame);
+        frame.Visibility = Visibility.Collapsed;
+        RestoreDockedToolSelection(prefer: tool);
+        SchedulePlotResume(frame, plotWasRunning);
+    }
+
+    /// <summary>在悬浮窗关闭前记录位置尺寸与曲线绘制状态（关闭后页面可能已卸载）。</summary>
+    private void RememberFloatWindowState(ToolFloatWindow window)
+    {
+        var bounds = window.RestoreBounds;
+        if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0)
+            _toolFloatBounds[window.Tool.Id] = bounds;
+        if (window.Page.Content is Pages.PlotPage plot && plot.PlotEnabled)
+            _plotResumeOnDock.Add(window.Tool.Id);
+        else
+            _plotResumeOnDock.Remove(window.Tool.Id);
+    }
+
+    private void ActivateToolFloatWindow(ToolDefinition tool)
+    {
+        if (!_toolFloatWindows.TryGetValue(tool.Id, out var window))
+            return;
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Show();
+        window.Activate();
+    }
+
+    private bool IsToolFloating(ToolDefinition? tool) =>
+        tool != null && _toolFloatWindows.ContainsKey(tool.Id);
+
+    private (ToolDefinition Definition, Frame Frame)? FindToolPage(ToolDefinition tool)
+    {
+        foreach (var entry in _toolPages)
+        {
+            if (SameToolId(entry.Definition, tool))
+                return entry;
+        }
+        return null;
+    }
+
+    private static bool SameToolId(ToolDefinition? left, ToolDefinition? right) =>
+        left != null
+        && right != null
+        && string.Equals(left.Id, right.Id, StringComparison.OrdinalIgnoreCase);
+
+    private void RememberDockedTool(string toolId)
+    {
+        _dockedToolHistory.RemoveAll(id =>
+            string.Equals(id, toolId, StringComparison.OrdinalIgnoreCase)
+        );
+        _dockedToolHistory.Insert(0, toolId);
+        if (_dockedToolHistory.Count > 10)
+            _dockedToolHistory.RemoveRange(10, _dockedToolHistory.Count - 10);
+    }
+
+    /// <summary>挑选侧边栏要显示的工具：最近停留过的未固定工具，否则按列表顺序取第一个未固定工具。</summary>
+    private ToolDefinition? PickDockedTool(string? excludeId = null)
+    {
+        foreach (var id in _dockedToolHistory)
+        {
+            if (string.Equals(id, excludeId, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var historyTool = ToolCatalog.Tools.FirstOrDefault(tool =>
+                string.Equals(tool.Id, id, StringComparison.OrdinalIgnoreCase)
+            );
+            if (historyTool != null && !IsToolFloating(historyTool))
+                return historyTool;
+        }
+        return OrderedTools()
+            .FirstOrDefault(tool =>
+                !IsToolFloating(tool)
+                && !string.Equals(tool.Id, excludeId, StringComparison.OrdinalIgnoreCase)
+            );
+    }
+
+    private void SelectToolItem(ToolDefinition? tool)
+    {
+        if (tool != null)
+        {
+            foreach (var item in ToolSelector.Items)
+            {
+                if (item is ComboBoxItem combo && SameToolId(combo.Tag as ToolDefinition, tool))
+                {
+                    ToolSelector.SelectedItem = combo;
+                    return;
+                }
+            }
+        }
+        ToolSelector.SelectedIndex = -1;
+    }
+
+    /// <summary>把侧边栏切到可显示的工具（全部固定时显示占位提示），不触发额外的选择写盘。</summary>
+    private void RestoreDockedToolSelection(string? excludeId = null, ToolDefinition? prefer = null)
+    {
+        var target = prefer != null && !IsToolFloating(prefer) ? prefer : PickDockedTool(excludeId);
+        var previousSuppress = _suppressToolSelectionSave;
+        _suppressToolSelectionSave = true;
+        try
+        {
+            SelectToolItem(target);
+        }
+        finally
+        {
+            _suppressToolSelectionSave = previousSuppress;
+        }
+        if (!previousSuppress)
+            ApplyToolSelection();
+    }
+
+    /// <summary>本次运行内恢复该工具上次悬浮窗位置尺寸，首次打开默认贴近主窗口右侧。</summary>
+    private void ApplyFloatWindowBounds(ToolFloatWindow window, string toolId)
+    {
+        var area = GetMainWindowWorkArea();
+        if (_toolFloatBounds.TryGetValue(toolId, out var saved))
+        {
+            var clamped = ToolFloatLayout.Clamp(
+                saved.Left,
+                saved.Top,
+                saved.Width,
+                saved.Height,
+                area.Left,
+                area.Top,
+                area.Width,
+                area.Height
+            );
+            window.Left = clamped.Left;
+            window.Top = clamped.Top;
+            window.Width = clamped.Width;
+            window.Height = clamped.Height;
+            return;
+        }
+
+        var hasMain = WindowState == WindowState.Normal && ActualWidth > 0 && ActualHeight > 0;
+        var bounds = ToolFloatLayout.GetDefaultBounds(
+            area.Left,
+            area.Top,
+            area.Width,
+            area.Height,
+            hasMain ? Left : 0,
+            hasMain ? Top : 0,
+            hasMain ? ActualWidth : 0,
+            hasMain ? ActualHeight : 0,
+            _toolFloatWindows.Count
+        );
+        window.Left = bounds.Left;
+        window.Top = bounds.Top;
+        window.Width = bounds.Width;
+        window.Height = bounds.Height;
+    }
+
+    /// <summary>主窗口所在显示器的工作区（WPF 设备无关单位）。</summary>
+    private Rect GetMainWindowWorkArea()
+    {
+        try
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            var screen =
+                handle != IntPtr.Zero
+                    ? System.Windows.Forms.Screen.FromHandle(handle)
+                    : System.Windows.Forms.Screen.PrimaryScreen;
+            if (screen != null)
+            {
+                var dpi = VisualTreeHelper.GetDpi(this);
+                var area = screen.WorkingArea;
+                return new Rect(
+                    area.Left / dpi.DpiScaleX,
+                    area.Top / dpi.DpiScaleY,
+                    area.Width / dpi.DpiScaleX,
+                    area.Height / dpi.DpiScaleY
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            Tools.Logger.Swallowed("tool float work area", ex);
+        }
+        return SystemParameters.WorkArea;
+    }
+
+    private string ResolveToolTitle(ToolDefinition tool)
+    {
+        if (!string.IsNullOrEmpty(tool.TitleKey))
+        {
+            if (TryFindResource(tool.TitleKey) is string localTitle)
+                return localTitle;
+            if (Application.Current?.TryFindResource(tool.TitleKey) is string appTitle)
+                return appTitle;
+        }
+        return tool.FallbackTitle;
+    }
+
+    /// <summary>曲线页因迁移重新加载会停止绘制，若固定/收回前正在绘制则自动继续。</summary>
+    private void SchedulePlotResume(Frame frame, bool wasRunning)
+    {
+        if (!wasRunning || frame.Content is not Pages.PlotPage plot)
+            return;
+        Dispatcher.BeginInvoke(
+            new Action(plot.ResumeAfterReparent),
+            System.Windows.Threading.DispatcherPriority.Loaded
+        );
     }
 
     private void ApiDocumentButton_Click(object sender, RoutedEventArgs e)
@@ -935,6 +1246,8 @@ public partial class MainWindow : Window
             if (frame.Content is llcom.Pages.Dlt645Page dlt645)
                 dlt645.RefreshLocalization();
         }
+        foreach (var window in _toolFloatWindows.Values)
+            window.SetToolTitle(ResolveToolTitle(window.Tool));
     }
 
     /// <summary>窗口激活时检测外部修改（其他编辑器改过则重新加载）</summary>
