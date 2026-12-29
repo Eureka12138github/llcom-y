@@ -52,13 +52,13 @@ function Get-HttpStatus($errorRecord) {
 }
 
 # 1) 查找 / 创建发行版
+# 用发行版列表按 tag_name 匹配，避免 /releases/tags/{tag} 在带 access_token 查询时可能返回 404 的问题。
 $release = $null
 try {
-    $release = Invoke-RestMethod -Uri "$api/releases/tags/$Tag?access_token=$([uri]::EscapeDataString($Token))" -Method Get
+    $releases = @(Invoke-RestMethod -Uri "$api/releases?per_page=100&access_token=$([uri]::EscapeDataString($Token))" -Method Get)
+    $release = $releases | Where-Object { $_.tag_name -eq $Tag } | Select-Object -First 1
 } catch {
-    if ((Get-HttpStatus $_) -ne 404) {
-        throw "查询 Gitee 发行版失败：$(Protect-Token $_.Exception.Message)"
-    }
+    throw "查询 Gitee 发行版失败：$(Protect-Token $_.Exception.Message)"
 }
 
 if ($null -eq $release) {
