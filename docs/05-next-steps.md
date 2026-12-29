@@ -66,5 +66,5 @@
 
 - [ ] **在线脚本列表的数据源**：`Services/OnlineScriptService` 目前从 `https://llcom.papapoi.com/token.txt` 拉取（仅打开「在线脚本」页时才请求）。发布前决定：改为自己的静态文件/仓库，或保留并在页面/README 注明「数据来自上游 LLCOM」。
 - [ ] （建议）发布 zip 内一并附带 `LICENSE` 与 `CHANGES.md`：Apache-2.0 要求随分发提供许可证副本，并保留版权/归属声明。
-- [ ] **使用统计（百度统计路线 A）**：统计页部署与 site id 就绪后接入客户端（见 [23-baidu-tongji-plan.md](23-baidu-tongji-plan.md)），之后再打 tag 发布 `v2.0.0.7`（当前 `master` 已含 2.0.0.7 代码与版本号改动，暂未打 tag）。
+- [ ] **使用统计（百度统计路线 A）**：统计页（`https://llcom-stats.eurekax.space/`）与 site id 已就绪，客户端已接入（见 [23-baidu-tongji-plan.md](23-baidu-tongji-plan.md)）；待 Release 真机确认统计上报后打 tag 发布 `v2.0.0.7`（当前 `master` 已含 2.0.0.7 代码与版本号改动，暂未打 tag）。
 - ⏸ **MSIX / 安装包：暂缓**（2026-10-18 决定）。不上架微软商店、不发布 MSIX；`WapProj` 原样保留，身份已修正（不再冒用原作者商店身份），签名未启用，仓库内不保存证书。将来需要时见 [13-msix-packaging.md](13-msix-packaging.md)（`WapProj/make-cert.ps1` 可一键重建证书）。

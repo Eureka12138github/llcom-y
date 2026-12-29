@@ -442,6 +442,14 @@
       "zh-CN": "检查更新",
       "en-US": "Check for updates"
     },
+    "AboutUsageStats": {
+      "zh-CN": "匿名使用统计",
+      "en-US": "Anonymous usage statistics"
+    },
+    "AboutUsageStatsHint": {
+      "zh-CN": "启动时上报一次启动次数与大致地区（不含串口数据），仅 Release 生效，可随时关闭。",
+      "en-US": "Reports one launch and approximate region on startup (no serial data). Release builds only; can be turned off at any time."
+    },
     "AboutDevelopers": {
       "zh-CN": "维护者：Eureka12138github\n原作者：chenxuuu、whc2001（上游贡献者）",
       "en-US": "maintainer: Eureka12138github\noriginal authors: chenxuuu, whc2001 (upstream contributors)"

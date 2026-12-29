@@ -63,7 +63,7 @@
 
 ## 下载
 
-- **最新版本**：`v2.0.0.6`（2026-11-28）；**`v2.0.0.7` 准备中**（已含计算器浮点转换修复与十进制浮点 → HEX、主日志滚动与复制改进、社区脚本导入命名修正、Gitee 发行版同步发布；待使用统计接入后打 tag 发布，改动见 [CHANGES.md](CHANGES.md)）
+- **最新版本**：`v2.0.0.6`（2026-11-28）；**`v2.0.0.7` 准备中**（已含计算器修复与电参数换算、小工具悬浮窗、主日志滚动与复制改进、社区脚本导入命名修正、匿名使用统计（默认开启，可在关于页关闭）、Gitee 发行版同步发布；待验证统计上报后打 tag 发布，改动见 [CHANGES.md](CHANGES.md)）
 - **exe 便携版**：从 [GitHub Releases](https://github.com/Eureka12138github/llcom-y/releases) 或 [Gitee 发行版](https://gitee.com/eurekashadow/llcom-y/releases)（国内镜像，tag 发布后自动同步）下载（`llcom-y-x64.zip` / `llcom-y-x86.zip`）
 - **自动更新**：x64 读取 `autoUpdate.xml`，x86 读取 `autoUpdate-x86.xml`；`2.0.0.3` 及更早版本需手动更新一次到 `2.0.0.4` 或更高，之后自动更新正常
 - **CI 快照**：[GitHub Actions](https://github.com/Eureka12138github/llcom-y/actions)
