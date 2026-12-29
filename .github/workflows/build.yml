@@ -9,6 +9,7 @@ on:
       - '*'
     paths-ignore:
       - "community-scripts/**"
+      - "llcom-stats/**"
       - "docs/**"
       - "**/*.md"
       - ".github/**"
@@ -17,6 +18,7 @@ on:
       - next
     paths-ignore:
       - "community-scripts/**"
+      - "llcom-stats/**"
       - "docs/**"
       - "**/*.md"
       - ".github/**"
