@@ -63,7 +63,7 @@ A serial port debugger with Lua scripting (personal refactor).
 
 ## Download
 
-- **Latest version**: `v2.0.0.6` (2026-11-28); **`v2.0.0.7` in preparation** (includes calculator fixes and electrical conversions, pinned tool floating windows, main-log scrolling/copy improvements, community-script import naming fixes, anonymous usage statistics (on by default, can be disabled in More settings) and Gitee release mirroring; statistics reporting has been verified, will be tagged soon, see [CHANGES.md](CHANGES.md))
+- **Latest version**: `v2.0.0.7` (2026-12-29; includes calculator fixes and electrical conversions, pinned tool floating windows, main-log scrolling/copy improvements, community-script import naming fixes, anonymous usage statistics (on by default, can be disabled in More settings) and Gitee release mirroring; see [CHANGES.md](CHANGES.md))
 - **Portable exe**: [GitHub Releases](https://github.com/Eureka12138github/llcom-y/releases) or [Gitee releases](https://gitee.com/eurekashadow/llcom-y/releases) (China mirror, synced automatically on tag builds) (`llcom-y-x64.zip` / `llcom-y-x86.zip`)
 - **Auto-update**: x64 uses `autoUpdate.xml`, x86 uses `autoUpdate-x86.xml`; versions `2.0.0.3` and older require a one-time manual update to `2.0.0.4` or newer, after which auto-update works normally
 - **CI snapshot**: [GitHub Actions](https://github.com/Eureka12138github/llcom-y/actions)

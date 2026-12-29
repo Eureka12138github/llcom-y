@@ -1,6 +1,6 @@
 # 使用统计接入计划：百度统计路线 A（Vercel 静态页 + 隐藏 WebBrowser）
 
-> 状态：**已实现并验证（2026-12-29）**：统计页已部署到 `https://llcom-stats.eurekax.space/`，客户端已接入隐藏 `WebBrowser`、`UsageStatsService`、仅 Release、`usageStats` 开关（默认开）；百度统计已收到访问且 `?v=2.0.0.7` 可按受访页面区分；待打 `v2.0.0.7` tag 发布。
+> 状态：**已实现并验证（2026-12-29）**：统计页已部署到 `https://llcom-stats.eurekax.space/`，客户端已接入隐藏 `WebBrowser`、`UsageStatsService`、仅 Release、`usageStats` 开关（默认开，位于「更多设置」）；百度统计已收到访问且 `?v=2.0.0.7` 可按受访页面区分；已随 `v2.0.0.7` 发布。
 > 记录：2026-12-17 计划，2026-12-29 完成承载页与客户端实现。
 > 相关：[05-next-steps.md](05-next-steps.md)（发布前待办）、[09-github-publish-plan.md](09-github-publish-plan.md)（安全审计表）、[privacy-policy.md](../privacy-policy.md)。
 
@@ -122,7 +122,7 @@
 - [x] 在百度统计后台确认实时访客上报（客户端 Release 真机验证；`?v=2.0.0.7` 在 Top10 受访页面单独统计；自动“代码安装检查”因百度服务器访问 Vercel 不稳定提示无法访问，不影响上报）
 - [x] 按第 6 节实施客户端改动；`dotnet build`（x64 / x86）、`dotnet test`（357 个）、`scripts/generate-i18n.ps1 -Check`
 - [x] 更新隐私政策、`docs/09` 审计表、README / CHANGES / docs/improvements / docs/17
-- [ ] 用户确认后提交；打 tag `v2.0.0.7` → `git push origin master`、`git push origin --tags`、`git push gitee master`、`git push gitee --tags`
+- [x] 用户确认后提交；打 tag `v2.0.0.7` → `git push origin master`、`git push origin --tags`、`git push gitee master`、`git push gitee --tags`（2026-12-29）
 - [ ] 观察 GitHub Actions：GitHub Release 与 Gitee 发行版同步发布（`scripts/gitee-release.ps1`）
 
 ## 10. 待确认问题
