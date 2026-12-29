@@ -123,6 +123,8 @@ namespace llcom.Tests
             Assert.True(ok2);
             Assert.Equal("-1", CalculatorMath.FormatFloat("000080BF", 4, false, out var ok3));
             Assert.True(ok3);
+            Assert.Equal("-2.5", CalculatorMath.FormatFloat("C004000000000000", 8, true, out var ok4));
+            Assert.True(ok4);
         }
 
         [Fact]
@@ -163,6 +165,31 @@ namespace llcom.Tests
                 CalculatorMath.FormatFloatToHex("  ", 4, true, out var ok3)
             );
             Assert.True(ok3);
+        }
+
+        [Fact]
+        public void FormatFloatToHex_NegativeValuesAndExponent()
+        {
+            Assert.Equal(
+                "BF C0 00 00",
+                CalculatorMath.FormatFloatToHex("-1.5", 4, true, out var ok1)
+            );
+            Assert.True(ok1);
+            Assert.Equal(
+                "00 00 C0 BF",
+                CalculatorMath.FormatFloatToHex("-1.5", 4, false, out var ok2)
+            );
+            Assert.True(ok2);
+            Assert.Equal(
+                "BA 83 12 6F",
+                CalculatorMath.FormatFloatToHex("-1e-3", 4, true, out var ok3)
+            );
+            Assert.True(ok3);
+            var hex = CalculatorMath.FormatFloatToHex("-3.14159", 8, true, out var ok4);
+            Assert.True(ok4);
+            var text = CalculatorMath.FormatFloat(hex, 8, true, out var ok5);
+            Assert.True(ok5);
+            Assert.StartsWith("-3.14158", text);
         }
 
         [Fact]
