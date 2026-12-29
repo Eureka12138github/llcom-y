@@ -87,8 +87,11 @@ if ($null -eq $release) {
 }
 
 # 2) 上传附件（同名先删后传，保证重跑可覆盖）
+# GitHub Actions（海外 runner）到 Gitee 的附件上传可能很慢，默认 HttpClient 100 秒超时会中断；
+# 这里放宽到 15 分钟，并对每个附件最多重试 3 次。
 Add-Type -AssemblyName System.Net.Http
 $http = New-Object System.Net.Http.HttpClient
+$http.Timeout = [TimeSpan]::FromMinutes(15)
 try {
     foreach ($file in $Files) {
         $item = Get-Item -LiteralPath $file -ErrorAction Stop
@@ -97,28 +100,44 @@ try {
         $existing = @($release.assets) | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
         if ($existing) {
             try {
-                Invoke-RestMethod -Uri "$api/releases/$($release.id)/attach_files/$($existing.id)?access_token=$Token" -Method Delete | Out-Null
+                Invoke-RestMethod -Uri "$api/releases/$($release.id)/attach_files/$($existing.id)?access_token=$([uri]::EscapeDataString($Token))" -Method Delete | Out-Null
             } catch {
                 throw "删除 Gitee 旧附件失败：$(Protect-Token $_.Exception.Message)"
             }
         }
 
         $bytes = [System.IO.File]::ReadAllBytes($item.FullName)
-        $form = New-Object System.Net.Http.MultipartFormDataContent
-        $content = [System.Net.Http.ByteArrayContent]::new($bytes)
-        $content.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse("application/octet-stream")
-        $form.Add($content, "file", $assetName)
+        $maxAttempts = 3
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            $form = New-Object System.Net.Http.MultipartFormDataContent
+            $content = [System.Net.Http.ByteArrayContent]::new($bytes)
+            $content.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse("application/octet-stream")
+            $tokenContent = [System.Net.Http.StringContent]::new($Token)
+            $form.Add($tokenContent, "access_token")
+            $form.Add($content, "file", $assetName)
 
-        try {
-            $response = $http.PostAsync("$api/releases/$($release.id)/attach_files?access_token=$Token", $form).GetAwaiter().GetResult()
-            $text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-            if (-not $response.IsSuccessStatusCode) {
-                throw "HTTP $([int]$response.StatusCode)：$(Protect-Token $text)"
+            try {
+                $uploadUri = "$api/releases/$($release.id)/attach_files?access_token=$([uri]::EscapeDataString($Token))"
+                $response = $http.PostAsync($uploadUri, $form).GetAwaiter().GetResult()
+                $text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+                if (-not $response.IsSuccessStatusCode) {
+                    throw "HTTP $([int]$response.StatusCode)：$(Protect-Token $text)"
+                }
+                $asset = $text | ConvertFrom-Json
+                if (-not $asset.browser_download_url) {
+                    throw "Gitee 返回异常：$(Protect-Token $text)"
+                }
+                Write-Host "已上传：$assetName -> $($asset.browser_download_url)"
+                break
+            } catch {
+                if ($attempt -ge $maxAttempts) {
+                    throw "上传 Gitee 附件失败（$assetName）：$(Protect-Token $_.Exception.Message)"
+                }
+                Write-Warning "上传 $assetName 失败（第 $attempt/$maxAttempts 次），稍后重试：$(Protect-Token $_.Exception.Message)"
+                Start-Sleep -Seconds (5 * $attempt)
+            } finally {
+                $form.Dispose()
             }
-            $asset = $text | ConvertFrom-Json
-            Write-Host "已上传：$assetName -> $($asset.browser_download_url)"
-        } finally {
-            $form.Dispose()
         }
     }
 } finally {

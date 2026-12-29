@@ -1,0 +1,69 @@
+# 把 GitHub Release 的构建产物同步/补发到 Gitee 发行版。
+# 正常发布由 build.yml 在 tag 构建时自动执行 gitee-release.ps1；
+# 本工作流用于 Gitee 同步失败后的手动补发（或脚本修复后立即重试，无需移动已发布 tag）。
+name: Sync Gitee Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要同步的 Release tag（留空 = 最新 tag）"
+        required: false
+        default: ""
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/sync-gitee-release.yml"
+      - "scripts/gitee-release.ps1"
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: windows-latest
+    env:
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: tag
+        shell: pwsh
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag }}
+        run: |
+          $tag = $env:TAG_INPUT
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            $tag = (git describe --tags --abbrev=0).Trim()
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Syncing tag: $tag"
+
+      - name: Download release assets
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.tag.outputs.tag }}"
+          New-Item -ItemType Directory -Force -Path temp | Out-Null
+          $base = "https://github.com/Eureka12138github/llcom-y/releases/download/$tag"
+          foreach ($asset in @("llcom-y-x64.zip", "llcom-y-x86.zip")) {
+            Invoke-WebRequest -Uri "$base/$asset" -OutFile "temp/$asset" -UseBasicParsing
+          }
+
+      - name: Publish Gitee Release
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GITEE_TOKEN)) {
+            throw "GITEE_TOKEN secret is not configured"
+          }
+          ./scripts/gitee-release.ps1 `
+            -Tag "${{ steps.tag.outputs.tag }}" `
+            -Owner eurekashadow `
+            -Repo llcom-y `
+            -BodyFile CHANGES.md `
+            -Files temp/llcom-y-x64.zip, temp/llcom-y-x86.zip
