@@ -31,7 +31,8 @@
 ## 3. 方案概览
 
 - **承载页**：部署在 Vercel 的静态页面，建议独立子域名（如 `llcom-stats.你的域名`），只放一段百度统计脚本的 `index.html`，加 `noindex`，页面无任何可见内容。独立子域名可避免与博客自身流量混在一起（百度统计的地域分布 / 系统环境无法按页面单独筛选，独立站点数据最干净）。
-- **仓库内位置（2026-12-17 已建）**：`llcom-stats/index.html` + `llcom-stats/README.md`；复用 `llcom-y` 仓库，在 Vercel 新建独立项目并把 Root Directory 设为 `llcom-stats`。`YOUR_SITE_ID` 待维护者完成百度统计建站后替换；`build.yml` 已将 `llcom-stats/**` 加入 `paths-ignore`，仅改统计页不触发应用构建。
+- **仓库内位置（2026-12-17 已建）**：`llcom-stats/index.html` + `llcom-stats/README.md`；复用 `llcom-y` 仓库，在 Vercel 新建独立项目并把 Root Directory 设为 `llcom-stats`。`build.yml` 已将 `llcom-stats/**` 加入 `paths-ignore`，仅改统计页不触发应用构建。
+- **承载页已就绪（2026-12-29）**：`https://llcom-stats.eurekax.space/` 已通过 Vercel 部署并绑定阿里云 CNAME（`5435dd5953bd6d29.vercel-dns-017.com`），HTTPS 返回 200；`index.html` 已填入百度统计 site id。
 - **客户端**：主窗口根 Grid 末尾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`；`Window_Loaded` 异步初始化时设置 `TongjiWebBrowser.Source = new Uri("{统计页URL}?v{版本号}")`。不等待、不阻塞启动，加载失败静默忽略。
   - 百度统计的 `hm.js` 支持 IE 内核；Vercel 自带的 Web Analytics 使用现代 ES module 脚本，IE 内核无法执行，不能用作承载页。
   - 仅 Release 构建上报（`#if !DEBUG`），避免开发调试污染统计。

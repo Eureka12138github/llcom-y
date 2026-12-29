@@ -7,9 +7,9 @@
 
 ## 当前状态
 
-- `index.html` 已就绪，但 `YOUR_SITE_ID` 仍是占位符；
-- 在百度统计建站后，把它替换成 32 位 site id 再部署；
-- 子域名：`https://llcom-stats.eurekax.space/`（DNS 在阿里云管理）。
+- `index.html` 已填入项目自己的百度统计 site id（2026-12-29）；
+- 已部署到 Vercel 并绑定子域名：`https://llcom-stats.eurekax.space/`（DNS 在阿里云管理）；
+- 百度统计站点域名：`llcom-stats.eurekax.space`。
 
 ## 1. 百度统计建站
 
