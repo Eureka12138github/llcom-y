@@ -13,6 +13,7 @@
 - 主日志性能：645 解码未开启时接收线程直接写日志队列，不再每包跳一次 UI 线程；自动滚动只在用户本来就在底部时跟随，向上翻历史不再被强制拉回底部；右键新增「复制此行」。日志行仍使用 `RichTextBox`，长报文继续按窗口宽度自动换行，行内文字选择保持不变。
 - 社区脚本：新增「多回路直流电能表精度测试」（`多回路直流电能表精度测试.lua`，`saveTo: run`）；导入脚本文件名不再强制转 ASCII，投稿的中文脚本名保留为实际文件名（只替换文件系统非法字符，重名追加 `-2` / `-3`）；原 `script-1.lua` 已重命名并同步索引；新增导入命名 Python 回归测试并接入社区脚本校验工作流。
 - 发布流程：tag 推送后，GitHub Actions 在原有 GitHub Release 之外，自动把 `llcom-y-x64.zip` / `llcom-y-x86.zip` 同步发布到 Gitee 发行版（`scripts/gitee-release.ps1`，调用 Gitee OpenAPI v5；需在 GitHub 仓库 Secrets 配置 `GITEE_TOKEN`）。Gitee Go 只有 Linux 构建环境，WPF / .NET Framework 4.6.2 无法在那里构建，因此构建仍在 GitHub Actions 的 windows-latest 完成；程序内自动更新仍指向 GitHub Releases。
+- 匿名使用统计：Release 启动时通过项目自有统计页 `https://llcom-stats.eurekax.space/`（Vercel 静态页 + 百度统计）上报一次启动（URL 带版本号 `?v=版本号`），不含串口数据、脚本、日志或设备标识；「关于」页新增「匿名使用统计」开关（默认开启，可随时关闭），Debug 构建不上报；新增 `Services/UsageStatsService.cs` 与 7 个单元测试；隐私政策与安全审计表同步更新。
 - 文档与测试：新增 `docs/22-project-atlas-plan.md`（Project Atlas 项目认知范式规划，仅规划未实现）与 `docs/ideas/`（想法与遐想：AI 串口助手、产品定位）；`docs/improvements/` 记录并标记已实现 3 条优化需求（计算器浮点、主日志卡顿、社区脚本导入命名）；单元测试增加到 **245 个**。
 
 ## 2.0.0.6（2026-11-28）

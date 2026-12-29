@@ -317,6 +317,12 @@ public partial class MainWindow : Window
                         //加载完了，可以允许点击
                         MainGrid.IsEnabled = true;
 
+                        //匿名使用统计（仅 Release；可在关于页关闭；失败静默，不阻塞启动）
+                        UsageStatsService.TryReport(
+                            TongjiWebBrowser,
+                            Tools.Global.setting.usageStats
+                        );
+
                         //检查更新
                         if (!Tools.Global.IsMSIX())
                         {

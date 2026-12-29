@@ -112,6 +112,8 @@
     <system:String x:Key="AboutNotice">非官方个人维护版 · 基于 chenxuuu 的 LLCOM（Apache-2.0）&#10;本项目仅用于个人学习与自用，与原作者无隶属关系。</system:String>
     <system:String x:Key="AboutAutoUpdate">启动时自动检查更新</system:String>
     <system:String x:Key="AboutCheckUpdate">检查更新</system:String>
+    <system:String x:Key="AboutUsageStats">匿名使用统计</system:String>
+    <system:String x:Key="AboutUsageStatsHint">启动时上报一次启动次数与大致地区（不含串口数据），仅 Release 生效，可随时关闭。</system:String>
     <system:String x:Key="AboutDevelopers">维护者：Eureka12138github&#10;原作者：chenxuuu、whc2001（上游贡献者）</system:String>
     <system:String x:Key="AboutTranslator">简体中文为原版语言</system:String>
     <system:String x:Key="AboutGitHubText">本项目开源地址，欢迎 star</system:String>

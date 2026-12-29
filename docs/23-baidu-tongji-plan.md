@@ -1,7 +1,7 @@
 # 使用统计接入计划：百度统计路线 A（Vercel 静态页 + 隐藏 WebBrowser）
 
-> 状态：**仅计划，未改代码**（2026-12-17 记录）。
-> 前置：维护者先完成百度统计建站与 Vercel 静态统计页；就绪后按第 6 节接入客户端，并随 `v2.0.0.7` 一起打 tag 发布。
+> 状态：**已实现并验证（2026-12-29）**：统计页已部署到 `https://llcom-stats.eurekax.space/`，客户端已接入隐藏 `WebBrowser`、`UsageStatsService`、仅 Release、`usageStats` 开关（默认开）；百度统计已收到访问且 `?v=2.0.0.7` 可按受访页面区分；待打 `v2.0.0.7` tag 发布。
+> 记录：2026-12-17 计划，2026-12-29 完成承载页与客户端实现。
 > 相关：[05-next-steps.md](05-next-steps.md)（发布前待办）、[09-github-publish-plan.md](09-github-publish-plan.md)（安全审计表）、[privacy-policy.md](../privacy-policy.md)。
 
 ## 1. 背景与目标
@@ -81,7 +81,7 @@
 5. 版本归属：已确定并入 `v2.0.0.7`，统计就绪后再打 tag 发布
 6. Debug 构建是否上报（建议仅 Release）
 
-## 6. 客户端与仓库改动清单（待实施）
+## 6. 客户端与仓库改动清单（已实施，2026-12-29）
 
 | 文件 | 改动 |
 |---|---|
@@ -94,7 +94,9 @@
 | `privacy-policy.md` | 改为：启动时经本项目统计页向百度统计上报一次页面访问（含版本号，地区由 IP 推断），报表仅维护者登录百度统计后台查看；可关闭（若加开关）；其余不变 |
 | `docs/09-github-publish-plan.md` | 安全审计表「启动统计」行更新为：项目自有百度统计站点（非原作者） |
 | `README.md` / `README_EN.md`、`CHANGES.md`、`docs/improvements/README.md`、`docs/17-improvements-plan.md` | 同步描述与变更记录；发布时更新 `CHANGES.md` 的 2.0.0.7 段落与日期 |
-| `tests/llcom.Tests/` | 对统计 URL 拼装（基础 URL + 版本）写单测；不影响现有 245 个测试 |
+| `tests/llcom.Tests/` | 对统计 URL 拼装（基础 URL + 版本）写单测；新增 `UsageStatsServiceTests` 7 个用例，总测试数 350 → 357 |
+
+实现记录：`UsageStatsService` 使用固定地址 `https://llcom-stats.eurekax.space/` 与 `?v=版本号`；`ShouldReport(settingEnabled, isDebugBuild)` 纯函数判断，仅 Release 且开关开启时上报；`Window_Loaded` 在 `MainGrid.IsEnabled = true` 后调用，失败通过 `Logger.Swallowed` 记录且不阻塞启动。i18n 新增 `AboutUsageStats` / `AboutUsageStatsHint`（581 → 583 key）。
 
 ## 7. 数据查看方式（接入后）
 
@@ -116,16 +118,16 @@
 
 ## 9. 实施与发布顺序
 
-- [ ] 维护者完成第 4 节：百度统计建站、部署统计页、通过代码安装检查，并提供第 5 节信息
-- [ ] 按第 6 节实施客户端改动；`dotnet build`（x64 / x86）、`dotnet test`（245+）、`scripts/generate-i18n.ps1 -Check`
-- [ ] 本机运行 Release 版验证：百度统计实时访客出现一次访问、URL 带版本号、启动不被阻塞
-- [ ] 更新隐私政策、`docs/09` 审计表、README / CHANGES / docs/improvements / docs/17
+- [x] 维护者完成第 4 节：百度统计建站、部署统计页（`https://llcom-stats.eurekax.space/`，site id 已写入 `llcom-stats/index.html`）
+- [x] 在百度统计后台确认实时访客上报（客户端 Release 真机验证；`?v=2.0.0.7` 在 Top10 受访页面单独统计；自动“代码安装检查”因百度服务器访问 Vercel 不稳定提示无法访问，不影响上报）
+- [x] 按第 6 节实施客户端改动；`dotnet build`（x64 / x86）、`dotnet test`（357 个）、`scripts/generate-i18n.ps1 -Check`
+- [x] 更新隐私政策、`docs/09` 审计表、README / CHANGES / docs/improvements / docs/17
 - [ ] 用户确认后提交；打 tag `v2.0.0.7` → `git push origin master`、`git push origin --tags`、`git push gitee master`、`git push gitee --tags`
 - [ ] 观察 GitHub Actions：GitHub Release 与 Gitee 发行版同步发布（`scripts/gitee-release.ps1`）
 
 ## 10. 待确认问题
 
-- [ ] 是否增加「匿名使用统计」设置开关（默认开）
-- [ ] 统计页放独立子域名还是博客项目内
-- [ ] Debug 构建是否上报（建议仅 Release）
-- [ ] 版本参数形式（建议 `?v=版本号`；只要版本体现在 URL 中即可在百度统计按受访页面区分）
+- [x] 是否增加「匿名使用统计」设置开关（默认开）：**已加**，关于页复选框，默认开启、可关闭
+- [x] 统计页放独立子域名还是博客项目内：**独立子域名** `https://llcom-stats.eurekax.space/`（Vercel 独立项目，Root Directory `llcom-stats`）
+- [x] Debug 构建是否上报：**仅 Release**，Debug 不上报
+- [x] 版本参数形式：**`?v=版本号`**
