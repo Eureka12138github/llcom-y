@@ -19,7 +19,7 @@ A serial port debugger with Lua scripting (personal refactor).
 
 - Personal learning / personal-use project: the main goal was refactoring and everyday usability.
 - **Not** an official upstream branch, and behavior may differ from the original.
-- **Verified**: x64/x86 builds, 350 unit tests, serial send/receive and log display, send history, quick-send/timers, serial settings, keyboard shortcuts, config export/import, chart tool and 645 ASCII parsing.
+- **Verified**: x64/x86 builds, 357 unit tests, serial send/receive and log display, send history, quick-send/timers, serial settings, keyboard shortcuts, config export/import, chart tool and 645 ASCII parsing.
 - **Not fully regression-tested**: TCP/UDP/MQTT, WinUSB, serial monitor, online scripts, terminal mode. Most of these are inherited from upstream and were only refactored/deduplicated here, so regressions are possible.
 - **DL/T 645-2007 tool**: framing, sending, address read, DI management and response parsing are implemented, and printable ASCII data can now be shown/copied directly; exception responses and write operations from different vendors should still be verified on site.
 - **Not recommended for production or critical work.** Back up your settings; verify important operations against the original version.
@@ -63,7 +63,7 @@ A serial port debugger with Lua scripting (personal refactor).
 
 ## Download
 
-- **Latest version**: `v2.0.0.6` (2026-11-28); **`v2.0.0.7` in preparation** (includes calculator fixes and electrical conversions, pinned tool floating windows, main-log scrolling/copy improvements, community-script import naming fixes, anonymous usage statistics (on by default, can be disabled on the About page) and Gitee release mirroring; will be tagged after statistics reporting is verified, see [CHANGES.md](CHANGES.md))
+- **Latest version**: `v2.0.0.7` (2026-12-29; includes calculator fixes and electrical conversions, pinned tool floating windows, main-log scrolling/copy improvements, community-script import naming fixes, anonymous usage statistics (on by default, can be disabled in More settings) and Gitee release mirroring; see [CHANGES.md](CHANGES.md))
 - **Portable exe**: [GitHub Releases](https://github.com/Eureka12138github/llcom-y/releases) or [Gitee releases](https://gitee.com/eurekashadow/llcom-y/releases) (China mirror, synced automatically on tag builds) (`llcom-y-x64.zip` / `llcom-y-x86.zip`)
 - **Auto-update**: x64 uses `autoUpdate.xml`, x86 uses `autoUpdate-x86.xml`; versions `2.0.0.3` and older require a one-time manual update to `2.0.0.4` or newer, after which auto-update works normally
 - **CI snapshot**: [GitHub Actions](https://github.com/Eureka12138github/llcom-y/actions)

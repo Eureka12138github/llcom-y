@@ -112,8 +112,6 @@
     <system:String x:Key="AboutNotice">非官方个人维护版 · 基于 chenxuuu 的 LLCOM（Apache-2.0）&#10;本项目仅用于个人学习与自用，与原作者无隶属关系。</system:String>
     <system:String x:Key="AboutAutoUpdate">启动时自动检查更新</system:String>
     <system:String x:Key="AboutCheckUpdate">检查更新</system:String>
-    <system:String x:Key="AboutUsageStats">匿名使用统计</system:String>
-    <system:String x:Key="AboutUsageStatsHint">启动时上报一次启动次数与大致地区（不含串口数据），仅 Release 生效，可随时关闭。</system:String>
     <system:String x:Key="AboutDevelopers">维护者：Eureka12138github&#10;原作者：chenxuuu、whc2001（上游贡献者）</system:String>
     <system:String x:Key="AboutTranslator">简体中文为原版语言</system:String>
     <system:String x:Key="AboutGitHubText">本项目开源地址，欢迎 star</system:String>
@@ -159,6 +157,8 @@
     <system:String x:Key="SettingScriptNotifyTip">开启后系统托盘会常驻 LLCOM-Y 图标：脚本报错、或脚本调用 apiNotify 时弹出气泡，窗口最小化或被其他程序遮挡时也能看到；点击气泡或双击图标可切回主窗口。</system:String>
     <system:String x:Key="SettingScriptNotifyFlash">托盘图标闪烁提醒（30 秒）</system:String>
     <system:String x:Key="SettingScriptNotifyFlashTip">气泡消失后，未读提示会让托盘图标显示彩色角标（完成=绿色、报错=红色）并闪烁 30 秒；鼠标移到图标上或回到主窗口即停止闪烁，角标保留到点击托盘/状态栏里的提示。关闭后只显示角标、不闪烁。</system:String>
+    <system:String x:Key="SettingUsageStats">匿名使用统计</system:String>
+    <system:String x:Key="SettingUsageStatsTip">Release 版本启动时上报一次启动次数与大致地区（不含串口数据、脚本、日志或设备标识；Debug 构建不上报），报表仅维护者登录百度统计后台可见；取消勾选后不再上报。</system:String>
     <system:String x:Key="TrayRecentNotices">最近提示</system:String>
     <system:String x:Key="TrayNoNotices">（暂无提示）</system:String>
     <system:String x:Key="NoticeActionHint">左键：隐藏 / 展开　右键：清除</system:String>

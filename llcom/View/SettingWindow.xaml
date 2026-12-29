@@ -61,6 +61,12 @@
               Content="{DynamicResource SettingKeepTop}"
               IsChecked="{Binding topmost}"
             />
+            <CheckBox
+              Margin="8"
+              Content="{DynamicResource SettingUsageStats}"
+              IsChecked="{Binding usageStats}"
+              ToolTip="{DynamicResource SettingUsageStatsTip}"
+            />
             <StackPanel Margin="8" Orientation="Horizontal">
               <TextBlock VerticalAlignment="Center" Text="{DynamicResource SettingUartTimeout}" />
               <TextBox

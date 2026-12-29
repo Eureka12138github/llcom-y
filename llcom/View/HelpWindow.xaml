@@ -527,10 +527,11 @@
           Style="{StaticResource HelpSection}"
         >
           <StackPanel>
-            <TextBlock Style="{StaticResource HelpLi}" Text="· 分三个页签：「更多串口设置」（打开日志目录、显示发送、数据字号、窗口置顶、串口超时（分包）、按空行分包、终端模式、脚本结束提示、托盘图标闪烁提醒、日志保留上限、流式保留字符数、曲线保留点数、曲线数值标签字号）、「发送脚本」、「接收脚本」。" />
+            <TextBlock Style="{StaticResource HelpLi}" Text="· 分三个页签：「更多串口设置」（打开日志目录、显示发送、数据字号、窗口置顶、匿名使用统计、串口超时（分包）、按空行分包、终端模式、脚本结束提示、托盘图标闪烁提醒、日志保留上限、流式保留字符数、曲线保留点数、曲线数值标签字号）、「发送脚本」、「接收脚本」。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 日志保留上限（条）：分包模式最多保留多少条日志（1000~200000，默认 50000），超过后自动丢弃最早的记录；另有 32 MB 负载预算兜底（大包时会先按字节裁剪）。两者谁先到谁生效。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 流式保留字符数：把「串口超时」设为负数进入流式模式后，最多保留多少字符（100000~10000000，默认 2000000），超过后丢弃最早的文本。两个输入框都可直接键盘输入数字，回车或失焦生效。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 窗口保持置顶显示：让主窗口始终显示在其他程序窗口的最上层，不被别的窗口挡住（对「更多设置」窗口本身无影响）。" />
+            <TextBlock Style="{StaticResource HelpLi}" Text="· 匿名使用统计：Release 版本启动时上报一次启动次数与大致地区（不含串口数据、脚本、日志或设备标识；Debug 构建不上报），报表仅维护者登录百度统计后台可见；默认开启，取消勾选后不再上报。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 发送脚本 / 接收脚本：编辑发送前、接收后触发的 Lua 脚本。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 接收数据以十六进制还是字符串显示，由左侧日志区底部的「接收显示Hex」控制。" />
             <TextBlock Style="{StaticResource HelpLi}" Text="· 配置备份：「更多串口设置」底部可「导出配置 / 导入配置」，用于整份 settings.json 的备份与迁移；导入前会备份当前配置为 settings.json.import-bak，导入后需重启软件生效。" />
@@ -939,10 +940,11 @@
           Style="{StaticResource HelpSection}"
         >
           <StackPanel>
-            <TextBlock Style="{StaticResource HelpLi}" Text="· Three tabs: More serial settings (open log folder, show sent data, data font size, keep window on top, serial timeout (packet), split by blank line, terminal mode, script completion notification, flash the tray icon, log retention limit, stream retention characters, chart history points, chart value label size), Send script, Receive script." />
+            <TextBlock Style="{StaticResource HelpLi}" Text="· Three tabs: More serial settings (open log folder, show sent data, data font size, keep window on top, anonymous usage statistics, serial timeout (packet), split by blank line, terminal mode, script completion notification, flash the tray icon, log retention limit, stream retention characters, chart history points, chart value label size), Send script, Receive script." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Log retention limit (entries): the maximum number of log entries kept in Packet mode (1000~200000, default 50000); older entries are discarded automatically; a 32 MB payload budget also applies (large packets are trimmed by bytes first). Whichever limit is reached first takes effect." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Stream retention characters: after setting Serial timeout to a negative value to enter Stream mode, the maximum number of characters kept (100000~10000000, default 2000000); older text is discarded. Both input boxes accept direct keyboard input; Enter or focus loss applies the value." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Keep window on top: keeps the main window above other application windows so it is not covered (does not affect the More settings window itself)." />
+            <TextBlock Style="{StaticResource HelpLi}" Text="· Anonymous usage statistics: Release builds report one startup and approximate region on launch (no serial data, scripts, logs or device identifiers; Debug builds do not report). Reports are visible only in the maintainer's Baidu Analytics dashboard. On by default; uncheck to stop reporting." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Send script / Receive script: edit the Lua scripts triggered before sending and after receiving." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Whether received data is shown as hex or text is controlled by Receive display Hex at the bottom of the left log area." />
             <TextBlock Style="{StaticResource HelpLi}" Text="· Configuration backup: at the bottom of More serial settings you can Export configuration / Import configuration to back up and migrate the whole settings.json; before import the current configuration is backed up as settings.json.import-bak; a restart is required after import." />

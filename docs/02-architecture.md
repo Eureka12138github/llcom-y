@@ -24,6 +24,7 @@ llcom/
 │   ├─ EncodingHelper.cs     # Hex/String/Byte 互转
 │   ├─ LocalizationService.cs# 语言切换
 │   ├─ OnlineScriptService.cs# GitHub 在线脚本
+│   ├─ UsageStatsService.cs  # 启动匿名使用统计（百度统计，仅 Release，可关）
 │   ├─ FileUtils.cs          # 资源释放/SSCOM 导入
 │   ├─ ISerialPortService.cs # 串口服务接口
 │   └─ SerialPortService.cs  # 串口实现（原 Model/Uart.cs）
