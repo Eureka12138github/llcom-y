@@ -41,7 +41,7 @@
 1. 合并到 `master`。
 2. 打 tag → CI 自动构建 Release 并打包 zip（`.github/workflows/build.yml`）。
 3. 发布到 GitHub Releases，并更新 `changlog/autoUpdate.xml`（AutoUpdater.NET 检查更新用；该文件仅作当前最新版本的模板，实际清单由 CI 随 Release 生成）。
-4. Gitee 镜像：`git push gitee master`、`git push gitee --tags` 同步源码与 tag；tag 构建完成后 CI 自动把 zip 同步发布到 Gitee 发行版（`scripts/gitee-release.ps1`，需 GitHub 仓库 Secret `GITEE_TOKEN`）。构建仍在 GitHub Actions 的 windows-latest 完成——Gitee Go 只有 Linux 构建环境，WPF / .NET Framework 4.6.2 无法在那里构建；程序内自动更新仍指向 GitHub Releases。
+4. Gitee 镜像：`git push gitee master`、`git push gitee --tags` 同步源码与 tag；tag 构建完成后 CI 自动把 zip 同步发布到 Gitee 发行版（`scripts/gitee-release.ps1`，需 GitHub 仓库 Secret `GITEE_TOKEN`）。构建仍在 GitHub Actions 的 windows-latest 完成——Gitee Go 只有 Linux 构建环境，WPF / .NET Framework 4.6.2 无法在那里构建；程序内自动更新仍指向 GitHub Releases。若 Gitee 同步失败，可在 Actions 手动运行 **Sync Gitee Release**（`.github/workflows/sync-gitee-release.yml`，可填 tag，默认最新 tag）下载 GitHub Release 附件补传到 Gitee；上传脚本已放宽超时至 15 分钟并对每个附件重试 3 次。
 
 ## 五、历史评估归档（结论已定，勿重复评估）
 
