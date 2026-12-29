@@ -54,7 +54,7 @@ function Get-HttpStatus($errorRecord) {
 # 1) 查找 / 创建发行版
 $release = $null
 try {
-    $release = Invoke-RestMethod -Uri "$api/releases/tags/$Tag?access_token=$Token" -Method Get
+    $release = Invoke-RestMethod -Uri "$api/releases/tags/$Tag?access_token=$([uri]::EscapeDataString($Token))" -Method Get
 } catch {
     if ((Get-HttpStatus $_) -ne 404) {
         throw "查询 Gitee 发行版失败：$(Protect-Token $_.Exception.Message)"

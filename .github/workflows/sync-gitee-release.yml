@@ -61,9 +61,17 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:GITEE_TOKEN)) {
             throw "GITEE_TOKEN secret is not configured"
           }
-          ./scripts/gitee-release.ps1 `
-            -Tag "${{ steps.tag.outputs.tag }}" `
-            -Owner eurekashadow `
-            -Repo llcom-y `
-            -BodyFile CHANGES.md `
-            -Files temp/llcom-y-x64.zip, temp/llcom-y-x86.zip
+          try {
+            ./scripts/gitee-release.ps1 `
+              -Tag "${{ steps.tag.outputs.tag }}" `
+              -Owner eurekashadow `
+              -Repo llcom-y `
+              -BodyFile CHANGES.md `
+              -Files temp/llcom-y-x64.zip, temp/llcom-y-x86.zip
+          } catch {
+            $msg = $_.Exception.Message
+            if ($env:GITEE_TOKEN) { $msg = $msg.Replace($env:GITEE_TOKEN, "***") }
+            $msg = ($msg -replace "`r?`n", " ").Trim()
+            Write-Host "::error title=GiteeSync::$msg"
+            throw
+          }
