@@ -663,8 +663,8 @@
 - 期望：接入自己的百度统计（Vercel 静态承载页 + 隐藏 `WebBrowser`，报表仅维护者登录百度统计后台可见），只关注使用人数、下载人数、大范围地区，不收集个人隐私
 - 优先级：中
 - 状态：已实现（2026-12-29，已验证）
-- 实现（2026-12-29）：统计页 `llcom-stats/index.html` 已部署到 Vercel 并绑定 `https://llcom-stats.eurekax.space/`（填入项目自有百度统计 site id，阿里云 CNAME 指向 Vercel）；客户端新增 `Services/UsageStatsService.cs`（URL 拼装 + Release/开关判断 + 静默上报）、`MainWindow` 根 Grid 末尾隐藏 `WebBrowser` 并在 `Window_Loaded` UI 可用后调用；`Settings.Display.cs` 新增 `usageStats`（默认开启）；关于页新增「匿名使用统计」复选框及提示；新增中英文 i18n 并同步 `privacy-policy.md`、`docs/09` 安全审计表；新增 `UsageStatsServiceTests` 7 个用例（总测试数增至 357）。方案与操作步骤见 [docs/23-baidu-tongji-plan.md](../23-baidu-tongji-plan.md)。
-- 验证（2026-12-29）：百度统计实时访客与 Top10 受访页面已收到访问；`https://llcom-stats.eurekax.space/?v=2.0.0.7` 作为独立受访页面单独统计（版本参数未被合并）；匿名使用统计开关已由用户验证。
+- 实现（2026-12-29）：统计页 `llcom-stats/index.html` 已部署到 Vercel 并绑定 `https://llcom-stats.eurekax.space/`（填入项目自有百度统计 site id，阿里云 CNAME 指向 Vercel）；客户端新增 `Services/UsageStatsService.cs`（URL 拼装 + Release/开关判断 + 静默上报）、`MainWindow` 根 Grid 末尾隐藏 `WebBrowser` 并在 `Window_Loaded` UI 可用后调用；`Settings.Display.cs` 新增 `usageStats`（默认开启）；「更多设置」基本页新增「匿名使用统计」复选框及 Tooltip 说明；新增中英文 i18n 并同步 `privacy-policy.md`、`docs/09` 安全审计表；新增 `UsageStatsServiceTests` 7 个用例（总测试数增至 357）。方案与操作步骤见 [docs/23-baidu-tongji-plan.md](../23-baidu-tongji-plan.md)。
+- 验证（2026-12-29）：百度统计实时访客与 Top10 受访页面已收到访问；`https://llcom-stats.eurekax.space/?v=2.0.0.7` 作为独立受访页面单独统计（版本参数未被合并）；匿名使用统计开关已由用户验证（位于「更多设置」）。
 
 ---
 

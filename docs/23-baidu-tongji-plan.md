@@ -33,7 +33,7 @@
 - **承载页**：部署在 Vercel 的静态页面，建议独立子域名（如 `llcom-stats.你的域名`），只放一段百度统计脚本的 `index.html`，加 `noindex`，页面无任何可见内容。独立子域名可避免与博客自身流量混在一起（百度统计的地域分布 / 系统环境无法按页面单独筛选，独立站点数据最干净）。
 - **仓库内位置（2026-12-17 已建）**：`llcom-stats/index.html` + `llcom-stats/README.md`；复用 `llcom-y` 仓库，在 Vercel 新建独立项目并把 Root Directory 设为 `llcom-stats`。`build.yml` 已将 `llcom-stats/**` 加入 `paths-ignore`，仅改统计页不触发应用构建。
 - **承载页已就绪（2026-12-29）**：`https://llcom-stats.eurekax.space/` 已通过 Vercel 部署并绑定阿里云 CNAME（`5435dd5953bd6d29.vercel-dns-017.com`），HTTPS 返回 200；`index.html` 已填入百度统计 site id。
-- **客户端**：主窗口根 Grid 末尾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`；`Window_Loaded` 异步初始化时设置 `TongjiWebBrowser.Source = new Uri("{统计页URL}?v{版本号}")`。不等待、不阻塞启动，加载失败静默忽略。
+- **客户端**：主窗口根 Grid 末尾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`；`Window_Loaded` 异步初始化时设置 `TongjiWebBrowser.Source = new Uri("{统计页URL}?v={版本号}")`。不等待、不阻塞启动，加载失败静默忽略。
   - 百度统计的 `hm.js` 支持 IE 内核；Vercel 自带的 Web Analytics 使用现代 ES module 脚本，IE 内核无法执行，不能用作承载页。
   - 仅 Release 构建上报（`#if !DEBUG`），避免开发调试污染统计。
 - **报表**：只有登录维护者自己的百度统计后台（tongji.baidu.com）可见；承载页公开的只是一个空页面，源码里的 site id 无法用于查看任何报表。
@@ -89,14 +89,14 @@
 | `llcom/View/MainWindow.xaml.cs` | `Window_Loaded` 异步初始化流程里初始化统计（与检查更新同处，不等待、不阻塞启动）；Release 才上报；有开关时判断开关 |
 | `llcom/Services/UsageStatsService.cs`（新建） | 统计 URL 拼装（基础 URL + 版本，纯函数可单测）与上报封装，避免逻辑塞进 code-behind |
 | `llcom/Model/Settings.Display.cs` + `Services/ProfileInitializer.cs`（仅加开关时） | 新增 `usageStats` 设置（默认 `true`，旧配置兼容） |
-| `llcom/Pages/AboutPage.xaml`（仅加开关时） | 加「匿名使用统计」复选框及提示 |
+| `llcom/View/SettingWindow.xaml`（仅加开关时） | 在「更多设置」的「更多串口设置」页加「匿名使用统计」复选框及 Tooltip 说明（原误放关于页，已移回设置） |
 | `i18n/messages.json` → `llcom/languages/*.xaml` | 新增 1–2 条中英文案，运行 `scripts/generate-i18n.ps1` 并 `-Check` |
 | `privacy-policy.md` | 改为：启动时经本项目统计页向百度统计上报一次页面访问（含版本号，地区由 IP 推断），报表仅维护者登录百度统计后台查看；可关闭（若加开关）；其余不变 |
 | `docs/09-github-publish-plan.md` | 安全审计表「启动统计」行更新为：项目自有百度统计站点（非原作者） |
 | `README.md` / `README_EN.md`、`CHANGES.md`、`docs/improvements/README.md`、`docs/17-improvements-plan.md` | 同步描述与变更记录；发布时更新 `CHANGES.md` 的 2.0.0.7 段落与日期 |
 | `tests/llcom.Tests/` | 对统计 URL 拼装（基础 URL + 版本）写单测；新增 `UsageStatsServiceTests` 7 个用例，总测试数 350 → 357 |
 
-实现记录：`UsageStatsService` 使用固定地址 `https://llcom-stats.eurekax.space/` 与 `?v=版本号`；`ShouldReport(settingEnabled, isDebugBuild)` 纯函数判断，仅 Release 且开关开启时上报；`Window_Loaded` 在 `MainGrid.IsEnabled = true` 后调用，失败通过 `Logger.Swallowed` 记录且不阻塞启动。i18n 新增 `AboutUsageStats` / `AboutUsageStatsHint`（581 → 583 key）。
+实现记录：`UsageStatsService` 使用固定地址 `https://llcom-stats.eurekax.space/` 与 `?v=版本号`；`ShouldReport(settingEnabled, isDebugBuild)` 纯函数判断，仅 Release 且开关开启时上报；`Window_Loaded` 在 `MainGrid.IsEnabled = true` 后调用，失败通过 `Logger.Swallowed` 记录且不阻塞启动。i18n 新增 `SettingUsageStats` / `SettingUsageStatsTip`（581 → 583 key；原 `AboutUsageStats*` 已随复选框移到「更多设置」重命名）。
 
 ## 7. 数据查看方式（接入后）
 
@@ -127,7 +127,7 @@
 
 ## 10. 待确认问题
 
-- [x] 是否增加「匿名使用统计」设置开关（默认开）：**已加**，关于页复选框，默认开启、可关闭
+- [x] 是否增加「匿名使用统计」设置开关（默认开）：**已加**，「更多设置」基本页复选框，默认开启、可关闭
 - [x] 统计页放独立子域名还是博客项目内：**独立子域名** `https://llcom-stats.eurekax.space/`（Vercel 独立项目，Root Directory `llcom-stats`）
 - [x] Debug 构建是否上报：**仅 Release**，Debug 不上报
 - [x] 版本参数形式：**`?v=版本号`**

@@ -18,7 +18,7 @@
 |---|---|
 | 崩溃上报：异常 + 环境信息 + **屏幕截图** → `lolicon@papapoi.com`（CrashReporter.NET） | ✅ 已关闭并移除依赖；崩溃只写本地 `logs/fatal.log` |
 | 自动更新 / 热更（原先指向 `papapoi.com`） | ✅ 热更已关闭；自动更新改为检查**本项目 Releases**（`/releases/latest/download/autoUpdate.xml`） |
-| 启动统计（隐藏 WebBrowser → 原作者 `tongji.html`） | ✅ 已移除原作者统计；现改为项目自有百度统计站点 `llcom-stats.eurekax.space`（Vercel 静态页，仅 Release、可在关于页关闭，见 `docs/23-baidu-tongji-plan.md`） |
+| 启动统计（隐藏 WebBrowser → 原作者 `tongji.html`） | ✅ 已移除原作者统计；现改为项目自有百度统计站点 `llcom-stats.eurekax.space`（Vercel 静态页，仅 Release、可在「更多设置」关闭，见 `docs/23-baidu-tongji-plan.md`） |
 | CI 上传到原作者腾讯 COS（`secrets.COS_*`） | ✅ 已移除该步骤 |
 | `FUNDING.yml`（`ko_fi: chenxuuu`） | ✅ 已清空 |
 | 隐私政策（提到百度统计 / 崩溃上报） | ✅ 已更新：说明项目自有百度统计的匿名启动上报、可关闭、不含串口数据；崩溃上报仍关闭 |
