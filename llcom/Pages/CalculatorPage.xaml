@@ -95,6 +95,31 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.Icon.Neutral}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+
+    <!--  电参数换算输入框：继承默认 TextBox 样式，跟随深浅色主题  -->
+    <Style
+      x:Key="ElectricInputBox"
+      TargetType="{x:Type TextBox}"
+      BasedOn="{StaticResource {x:Type TextBox}}"
+    >
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="Consolas" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!--  电参数换算单位下拉：继承默认 ComboBox 样式，跟随深浅色主题  -->
+    <Style
+      x:Key="ElectricUnitBox"
+      TargetType="{x:Type ComboBox}"
+      BasedOn="{StaticResource {x:Type ComboBox}}"
+    >
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Margin" Value="4,2,0,2" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
   </Page.Resources>
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -642,6 +667,417 @@
             FontSize="11"
             Foreground="{DynamicResource Brush.Foreground.Subtle}"
             Text="{DynamicResource CalculatorExpressionHint}"
+            TextWrapping="Wrap"
+          />
+        </StackPanel>
+      </Border>
+
+      <!--  电参数换算  -->
+      <Border Style="{StaticResource CalculatorCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource CalculatorElectricTitle}" />
+
+          <!--  功率  -->
+          <WrapPanel Margin="0,0,0,2">
+            <TextBlock
+              Margin="0,0,6,4"
+              VerticalAlignment="Center"
+              FontSize="11"
+              Foreground="{DynamicResource Brush.Foreground.Muted}"
+              Text="{DynamicResource CalculatorElectricPowerTitle}"
+            />
+            <RadioButton
+              x:Name="ElectricDcRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricDc}"
+              GroupName="ElectricPhase"
+              Style="{StaticResource SegmentRadio}"
+            />
+            <RadioButton
+              x:Name="ElectricSinglePhaseRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricSinglePhase}"
+              GroupName="ElectricPhase"
+              Style="{StaticResource SegmentRadio}"
+            />
+            <RadioButton
+              x:Name="ElectricThreePhaseRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricThreePhase}"
+              GroupName="ElectricPhase"
+              Style="{StaticResource SegmentRadio}"
+            />
+          </WrapPanel>
+
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="U" />
+            <TextBox
+              x:Name="ElectricVoltageInput"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+            />
+            <ComboBox
+              x:Name="ElectricVoltageUnit"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="V" />
+              <ComboBoxItem Content="mV" />
+              <ComboBoxItem Content="kV" />
+            </ComboBox>
+          </Grid>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="I" />
+            <TextBox
+              x:Name="ElectricCurrentInput"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+            />
+            <ComboBox
+              x:Name="ElectricCurrentUnit"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="A" />
+              <ComboBoxItem Content="mA" />
+              <ComboBoxItem Content="kA" />
+            </ComboBox>
+          </Grid>
+          <Grid x:Name="ElectricPfRow" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="PF" />
+            <TextBox
+              x:Name="ElectricPfInput"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+            />
+            <ComboBox
+              x:Name="ElectricPfMode"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="PF" />
+              <ComboBoxItem Content="cos°" />
+              <ComboBoxItem Content="sin°" />
+            </ComboBox>
+          </Grid>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="P" />
+            <TextBox
+              x:Name="ElectricActiveResult"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+            />
+            <ComboBox
+              x:Name="ElectricActiveUnit"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="W" />
+              <ComboBoxItem Content="kW" />
+            </ComboBox>
+            <Button
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricActiveButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricActiveResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <Grid x:Name="ElectricApparentRow" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="S" />
+            <TextBox
+              x:Name="ElectricApparentResult"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+            />
+            <ComboBox
+              x:Name="ElectricApparentUnit"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="VA" />
+              <ComboBoxItem Content="kVA" />
+            </ComboBox>
+            <Button
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricApparentButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricApparentResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <Grid x:Name="ElectricReactiveRow" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="66" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource BaseLabel}" Text="Q" />
+            <TextBox
+              x:Name="ElectricReactiveResult"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+            />
+            <ComboBox
+              x:Name="ElectricReactiveUnit"
+              Grid.Column="2"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="var" />
+              <ComboBoxItem Content="kvar" />
+            </ComboBox>
+            <Button
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricReactiveButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricReactiveResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <TextBlock
+            Margin="0,4,0,0"
+            FontSize="11"
+            Foreground="{DynamicResource Brush.Foreground.Subtle}"
+            Text="{DynamicResource CalculatorElectricPowerHint}"
+            TextWrapping="Wrap"
+          />
+
+          <Border Height="1" Margin="0,8,0,8" Background="{DynamicResource Brush.Border.Subtle}" />
+
+          <!--  电能-功率-时间  -->
+          <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource CalculatorElectricEnergyPowerTime}" />
+          <WrapPanel Margin="0,0,0,2">
+            <RadioButton
+              x:Name="ElectricSolveEnergyRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricSolveEnergy}"
+              GroupName="ElectricSolve"
+              Style="{StaticResource SegmentRadio}"
+            />
+            <RadioButton
+              x:Name="ElectricSolvePowerRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricSolvePower}"
+              GroupName="ElectricSolve"
+              Style="{StaticResource SegmentRadio}"
+            />
+            <RadioButton
+              x:Name="ElectricSolveTimeRadio"
+              Checked="ElectricOption_Checked"
+              Content="{DynamicResource CalculatorElectricSolveTime}"
+              GroupName="ElectricSolve"
+              Style="{StaticResource SegmentRadio}"
+            />
+          </WrapPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="28" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--  功率 P  -->
+            <TextBlock Grid.Row="0" Style="{StaticResource BaseLabel}" Text="P" />
+            <TextBox
+              x:Name="ElectricPowerInput"
+              Grid.Row="0"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+            />
+            <TextBox
+              x:Name="ElectricPowerResult"
+              Grid.Row="0"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+              Visibility="Collapsed"
+            />
+            <ComboBox
+              x:Name="ElectricPowerUnit"
+              Grid.Row="0"
+              Grid.Column="2"
+              Width="66"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="W" />
+              <ComboBoxItem Content="kW" />
+            </ComboBox>
+            <Button
+              x:Name="ElectricPowerCopy"
+              Grid.Row="0"
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricPowerButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricPowerResult}"
+              Visibility="Collapsed"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+
+            <!--  时间 t  -->
+            <TextBlock Grid.Row="1" Style="{StaticResource BaseLabel}" Text="t" />
+            <TextBox
+              x:Name="ElectricTimeInput"
+              Grid.Row="1"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+            />
+            <TextBox
+              x:Name="ElectricTimeResult"
+              Grid.Row="1"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+              Visibility="Collapsed"
+            />
+            <ComboBox
+              x:Name="ElectricTimeUnit"
+              Grid.Row="1"
+              Grid.Column="2"
+              Width="66"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="s" />
+              <ComboBoxItem Content="min" />
+              <ComboBoxItem Content="h" />
+            </ComboBox>
+            <Button
+              x:Name="ElectricTimeCopy"
+              Grid.Row="1"
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricTimeButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricTimeResult}"
+              Visibility="Collapsed"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+
+            <!--  电能 E  -->
+            <TextBlock Grid.Row="2" Style="{StaticResource BaseLabel}" Text="E" />
+            <TextBox
+              x:Name="ElectricEnergyInput"
+              Grid.Row="2"
+              Grid.Column="1"
+              Style="{StaticResource ElectricInputBox}"
+              TextChanged="ElectricInput_TextChanged"
+              Visibility="Collapsed"
+            />
+            <TextBox
+              x:Name="ElectricEnergyResult"
+              Grid.Row="2"
+              Grid.Column="1"
+              Margin="0,2"
+              Style="{StaticResource ValueBox}"
+              Text="—"
+            />
+            <ComboBox
+              x:Name="ElectricEnergyUnit"
+              Grid.Row="2"
+              Grid.Column="2"
+              Width="66"
+              SelectionChanged="ElectricInput_Changed"
+              Style="{StaticResource ElectricUnitBox}"
+            >
+              <ComboBoxItem Content="Wh" />
+              <ComboBoxItem Content="kWh" />
+            </ComboBox>
+            <Button
+              x:Name="ElectricEnergyCopy"
+              Grid.Row="2"
+              Grid.Column="3"
+              AutomationProperties.AutomationId="CopyElectricEnergyButton"
+              AutomationProperties.Name="{DynamicResource CalculatorCopy}"
+              Click="CopyValue_Click"
+              Style="{StaticResource CopyButton}"
+              Tag="{Binding ElementName=ElectricEnergyResult}"
+            >
+              <fa:FontAwesome Icon="Copy" Style="{StaticResource CopyIcon}" />
+            </Button>
+          </Grid>
+          <TextBlock
+            Margin="0,4,0,0"
+            FontSize="11"
+            Foreground="{DynamicResource Brush.Foreground.Subtle}"
+            Text="{DynamicResource CalculatorElectricEnergyHint}"
+            TextWrapping="Wrap"
+          />
+          <TextBlock
+            Margin="0,4,0,0"
+            FontSize="11"
+            Foreground="{DynamicResource Brush.Foreground.Subtle}"
+            Text="{DynamicResource CalculatorElectricDisclaimer}"
             TextWrapping="Wrap"
           />
         </StackPanel>

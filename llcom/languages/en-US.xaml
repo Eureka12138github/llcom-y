@@ -568,4 +568,16 @@
     <system:String x:Key="CalculatorDivideByZero">Division by zero</system:String>
     <system:String x:Key="CalculatorCopy">Copy</system:String>
     <system:String x:Key="CalculatorCopied">Copied</system:String>
+    <system:String x:Key="CalculatorElectricTitle">Electrical conversion</system:String>
+    <system:String x:Key="CalculatorElectricPowerTitle">Power</system:String>
+    <system:String x:Key="CalculatorElectricDc">DC</system:String>
+    <system:String x:Key="CalculatorElectricSinglePhase">Single-phase AC</system:String>
+    <system:String x:Key="CalculatorElectricThreePhase">Three-phase AC</system:String>
+    <system:String x:Key="CalculatorElectricPowerHint">DC: P = U×I. AC: S = U×I, P = S×PF, Q = S×√(1-PF²); balanced three-phase uses line voltage/current and multiplies by √3. PF is -1 to 1 (negative PF makes active P negative; Q shows magnitude); the PF drop-down accepts a direct PF or an angle in degrees evaluated as cos / sin; voltage, current and power units can be switched from the drop-downs on the right; input boxes accept arithmetic expressions (e.g. 220*5).</system:String>
+    <system:String x:Key="CalculatorElectricEnergyPowerTime">Energy-Power-Time</system:String>
+    <system:String x:Key="CalculatorElectricSolveEnergy">Solve energy</system:String>
+    <system:String x:Key="CalculatorElectricSolvePower">Solve power</system:String>
+    <system:String x:Key="CalculatorElectricSolveTime">Solve time</system:String>
+    <system:String x:Key="CalculatorElectricEnergyHint">E = P×t (P is active power). Pick the value to solve and fill the other two; arithmetic expressions (e.g. 220*10) are supported; time must be greater than 0.</system:String>
+    <system:String x:Key="CalculatorElectricDisclaimer">For sinusoidal steady-state / balanced-load estimates only; harmonics, unbalance and efficiency losses are not included.</system:String>
 </ResourceDictionary>

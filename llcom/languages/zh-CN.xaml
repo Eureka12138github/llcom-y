@@ -568,4 +568,16 @@
     <system:String x:Key="CalculatorDivideByZero">除数不能为 0</system:String>
     <system:String x:Key="CalculatorCopy">复制</system:String>
     <system:String x:Key="CalculatorCopied">已复制</system:String>
+    <system:String x:Key="CalculatorElectricTitle">电参数换算</system:String>
+    <system:String x:Key="CalculatorElectricPowerTitle">功率</system:String>
+    <system:String x:Key="CalculatorElectricDc">直流</system:String>
+    <system:String x:Key="CalculatorElectricSinglePhase">单相交流</system:String>
+    <system:String x:Key="CalculatorElectricThreePhase">三相交流</system:String>
+    <system:String x:Key="CalculatorElectricPowerHint">直流 P = U×I；交流 S = U×I、P = S×PF、Q = S×√(1-PF²)，三相平衡按线电压 / 线电流再乘 √3。PF 取 -1~1（负值时有功 P 为负，Q 显示大小）；PF 右侧模式可选直接输入 PF，或输入角度（度）按 cos / sin 计算；电压 / 电流 / 功率各行单位可用右侧下拉切换；各输入框支持四则运算（如 220*5）。</system:String>
+    <system:String x:Key="CalculatorElectricEnergyPowerTime">电能-功率-时间</system:String>
+    <system:String x:Key="CalculatorElectricSolveEnergy">求电能</system:String>
+    <system:String x:Key="CalculatorElectricSolvePower">求功率</system:String>
+    <system:String x:Key="CalculatorElectricSolveTime">求时间</system:String>
+    <system:String x:Key="CalculatorElectricEnergyHint">E = P×t（P 为有功功率），选择要求解的量，其余两格输入，支持四则运算（如 220*10）；时间须大于 0。</system:String>
+    <system:String x:Key="CalculatorElectricDisclaimer">仅适用于正弦稳态 / 平衡负载估算，不含谐波、不平衡与效率损耗。</system:String>
 </ResourceDictionary>

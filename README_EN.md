@@ -19,7 +19,7 @@ A serial port debugger with Lua scripting (personal refactor).
 
 - Personal learning / personal-use project: the main goal was refactoring and everyday usability.
 - **Not** an official upstream branch, and behavior may differ from the original.
-- **Verified**: x64/x86 builds, 245 unit tests, serial send/receive and log display, send history, quick-send/timers, serial settings, keyboard shortcuts, config export/import, chart tool and 645 ASCII parsing.
+- **Verified**: x64/x86 builds, 344 unit tests, serial send/receive and log display, send history, quick-send/timers, serial settings, keyboard shortcuts, config export/import, chart tool and 645 ASCII parsing.
 - **Not fully regression-tested**: TCP/UDP/MQTT, WinUSB, serial monitor, online scripts, terminal mode. Most of these are inherited from upstream and were only refactored/deduplicated here, so regressions are possible.
 - **DL/T 645-2007 tool**: framing, sending, address read, DI management and response parsing are implemented, and printable ASCII data can now be shown/copied directly; exception responses and write operations from different vendors should still be verified on site.
 - **Not recommended for production or critical work.** Back up your settings; verify important operations against the original version.
@@ -33,7 +33,7 @@ A serial port debugger with Lua scripting (personal refactor).
 - Quick-send panel (10 pages, per-item timer; import / export / clear / SSCOM data import)
 - **Chart tool**: legend / per-line visibility, time axis, wheel zoom regions, history slider, amplitude / interval / frequency measurement, adjacent-peak alignment, PNG/CSV export and copy PNG
 - **DL/T 645-2007 meter tool**: frame builder, address read, write data, custom control code, DI management with import/export, main-log -33H, "send to main send box", and response parsing with direct printable-ASCII display/copy
-- **Calculator**: HEX/DEC/OCT/BIN sync, bitwise operations, IEEE-754 float decoding (spaced hex and negative values), float → HEX, arithmetic
+- **Calculator**: HEX/DEC/OCT/BIN sync, bitwise operations, IEEE-754 float decoding (spaced hex and negative values), float → HEX, arithmetic, electrical conversion (DC / single-phase / balanced three-phase power with unit switching, PF -1~1 and cos/sin angle input, expression input, energy-power-time conversion)
 - **Keyboard shortcuts**: toggle port, focus send box, clear log, switch port, cycle common baud rates, open settings, `Alt+M` minimize, `F11` maximize/restore
 - **Config export / import**: back up or migrate the whole `settings.json`
 - **Multi-line log copy**: multi-select in packet mode + copy via `Ctrl+C` / context menu (with time and direction); the context menu also has "Copy this line"

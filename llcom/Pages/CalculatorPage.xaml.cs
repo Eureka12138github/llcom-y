@@ -40,11 +40,23 @@ public partial class CalculatorPage : Page
         Width32Radio.IsChecked = true;
         BigEndianRadio.IsChecked = true;
         InputBaseBox.SelectedIndex = 0;
+        ElectricDcRadio.IsChecked = true;
+        ElectricSolveEnergyRadio.IsChecked = true;
+        ElectricVoltageUnit.SelectedIndex = 0;
+        ElectricCurrentUnit.SelectedIndex = 0;
+        ElectricPfMode.SelectedIndex = 0;
+        ElectricActiveUnit.SelectedIndex = 0;
+        ElectricApparentUnit.SelectedIndex = 0;
+        ElectricReactiveUnit.SelectedIndex = 0;
+        ElectricPowerUnit.SelectedIndex = 0;
+        ElectricTimeUnit.SelectedIndex = 0;
+        ElectricEnergyUnit.SelectedIndex = 0;
 
         UpdateDisplays();
         UpdateInputText();
         UpdateFloatResults();
         UpdateFloatToHexResults();
+        UpdateElectricResults();
     }
 
     private ulong Mask => CalculatorMath.Mask(_width);
@@ -292,6 +304,226 @@ public partial class CalculatorPage : Page
             bigEndian,
             out _
         );
+    }
+
+    private ElectricPhase CurrentElectricPhase
+    {
+        get
+        {
+            if (ElectricThreePhaseRadio.IsChecked == true)
+                return ElectricPhase.ThreePhaseAc;
+            if (ElectricSinglePhaseRadio.IsChecked == true)
+                return ElectricPhase.SinglePhaseAc;
+            return ElectricPhase.Dc;
+        }
+    }
+
+    private ElectricSolveTarget CurrentElectricTarget
+    {
+        get
+        {
+            if (ElectricSolvePowerRadio.IsChecked == true)
+                return ElectricSolveTarget.Power;
+            if (ElectricSolveTimeRadio.IsChecked == true)
+                return ElectricSolveTarget.Time;
+            return ElectricSolveTarget.Energy;
+        }
+    }
+
+    private PowerFactorInputMode CurrentElectricPfMode
+    {
+        get
+        {
+            if (ElectricPfMode.SelectedIndex == 1)
+                return PowerFactorInputMode.CosAngle;
+            if (ElectricPfMode.SelectedIndex == 2)
+                return PowerFactorInputMode.SinAngle;
+            return PowerFactorInputMode.PowerFactor;
+        }
+    }
+
+    private void ElectricInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_ready)
+            UpdateElectricResults();
+    }
+
+    private void ElectricInput_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_ready)
+            UpdateElectricResults();
+    }
+
+    private void ElectricOption_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_ready)
+            UpdateElectricResults();
+    }
+
+    private void UpdateElectricResults()
+    {
+        UpdateElectricPowerResults();
+        UpdateElectricEnergyResults();
+    }
+
+    private void UpdateElectricPowerResults()
+    {
+        var phase = CurrentElectricPhase;
+        var isAc = phase != ElectricPhase.Dc;
+        var visibility = isAc ? Visibility.Visible : Visibility.Collapsed;
+        ElectricPfRow.Visibility = visibility;
+        ElectricApparentRow.Visibility = visibility;
+        ElectricReactiveRow.Visibility = visibility;
+
+        var voltageOk = ElectricMath.TryParseNonNegative(
+            ElectricVoltageInput.Text,
+            out var voltageRaw
+        );
+        var voltage = 0.0;
+        if (voltageOk)
+            voltageOk = ElectricMath.TryFromUnit(
+                voltageRaw,
+                ElectricMath.VoltageUnitFactors,
+                ElectricVoltageUnit.SelectedIndex,
+                out voltage
+            );
+        var currentOk = ElectricMath.TryParseNonNegative(
+            ElectricCurrentInput.Text,
+            out var currentRaw
+        );
+        var current = 0.0;
+        if (currentOk)
+            currentOk = ElectricMath.TryFromUnit(
+                currentRaw,
+                ElectricMath.CurrentUnitFactors,
+                ElectricCurrentUnit.SelectedIndex,
+                out current
+            );
+        var powerFactor = 1.0;
+        var pfOk =
+            !isAc
+            || ElectricMath.TryParsePowerFactor(
+                CurrentElectricPfMode,
+                ElectricPfInput.Text,
+                out powerFactor
+            );
+
+        if (
+            voltageOk
+            && currentOk
+            && pfOk
+            && ElectricMath.TryCalculatePower(
+                phase,
+                voltage,
+                current,
+                powerFactor,
+                out var power
+            )
+        )
+        {
+            ElectricActiveResult.Text = ElectricMath.FormatFromBase(
+                power.Active,
+                ElectricMath.PowerUnitFactors,
+                ElectricActiveUnit.SelectedIndex
+            );
+            ElectricApparentResult.Text = isAc
+                ? ElectricMath.FormatFromBase(
+                    power.Apparent,
+                    ElectricMath.PowerUnitFactors,
+                    ElectricApparentUnit.SelectedIndex
+                )
+                : "—";
+            ElectricReactiveResult.Text = isAc
+                ? ElectricMath.FormatFromBase(
+                    power.Reactive,
+                    ElectricMath.PowerUnitFactors,
+                    ElectricReactiveUnit.SelectedIndex
+                )
+                : "—";
+            return;
+        }
+
+        ElectricActiveResult.Text = "—";
+        ElectricApparentResult.Text = "—";
+        ElectricReactiveResult.Text = "—";
+    }
+
+    private void UpdateElectricEnergyResults()
+    {
+        var target = CurrentElectricTarget;
+        SetElectricRowMode(
+            ElectricPowerInput,
+            ElectricPowerResult,
+            ElectricPowerCopy,
+            target == ElectricSolveTarget.Power
+        );
+        SetElectricRowMode(
+            ElectricTimeInput,
+            ElectricTimeResult,
+            ElectricTimeCopy,
+            target == ElectricSolveTarget.Time
+        );
+        SetElectricRowMode(
+            ElectricEnergyInput,
+            ElectricEnergyResult,
+            ElectricEnergyCopy,
+            target == ElectricSolveTarget.Energy
+        );
+
+        var power = 0.0;
+        var time = 0.0;
+        var energy = 0.0;
+        var ok = true;
+        if (target != ElectricSolveTarget.Power)
+            ok &= ElectricMath.TryParseNonNegative(ElectricPowerInput.Text, out power);
+        if (target != ElectricSolveTarget.Time)
+            ok &= ElectricMath.TryParseNonNegative(ElectricTimeInput.Text, out time);
+        if (target != ElectricSolveTarget.Energy)
+            ok &= ElectricMath.TryParseNonNegative(ElectricEnergyInput.Text, out energy);
+
+        var resultText = "—";
+        if (
+            ok
+            && ElectricMath.TrySolveEnergyPowerTime(
+                target,
+                power,
+                ElectricPowerUnit.SelectedIndex,
+                energy,
+                ElectricEnergyUnit.SelectedIndex,
+                time,
+                ElectricTimeUnit.SelectedIndex,
+                out var result,
+                out _
+            )
+        )
+        {
+            resultText = ElectricMath.FormatNumber(result);
+        }
+
+        switch (target)
+        {
+            case ElectricSolveTarget.Power:
+                ElectricPowerResult.Text = resultText;
+                break;
+            case ElectricSolveTarget.Time:
+                ElectricTimeResult.Text = resultText;
+                break;
+            default:
+                ElectricEnergyResult.Text = resultText;
+                break;
+        }
+    }
+
+    private static void SetElectricRowMode(
+        TextBox input,
+        TextBox result,
+        Button copy,
+        bool isResult
+    )
+    {
+        input.Visibility = isResult ? Visibility.Collapsed : Visibility.Visible;
+        result.Visibility = isResult ? Visibility.Visible : Visibility.Collapsed;
+        copy.Visibility = isResult ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ShowError(string message)

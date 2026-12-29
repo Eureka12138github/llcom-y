@@ -2286,6 +2286,54 @@
     "CalculatorCopied": {
       "zh-CN": "已复制",
       "en-US": "Copied"
+    },
+    "CalculatorElectricTitle": {
+      "zh-CN": "电参数换算",
+      "en-US": "Electrical conversion"
+    },
+    "CalculatorElectricPowerTitle": {
+      "zh-CN": "功率",
+      "en-US": "Power"
+    },
+    "CalculatorElectricDc": {
+      "zh-CN": "直流",
+      "en-US": "DC"
+    },
+    "CalculatorElectricSinglePhase": {
+      "zh-CN": "单相交流",
+      "en-US": "Single-phase AC"
+    },
+    "CalculatorElectricThreePhase": {
+      "zh-CN": "三相交流",
+      "en-US": "Three-phase AC"
+    },
+    "CalculatorElectricPowerHint": {
+      "zh-CN": "直流 P = U×I；交流 S = U×I、P = S×PF、Q = S×√(1-PF²)，三相平衡按线电压 / 线电流再乘 √3。PF 取 -1~1（负值时有功 P 为负，Q 显示大小）；PF 右侧模式可选直接输入 PF，或输入角度（度）按 cos / sin 计算；电压 / 电流 / 功率各行单位可用右侧下拉切换；各输入框支持四则运算（如 220*5）。",
+      "en-US": "DC: P = U×I. AC: S = U×I, P = S×PF, Q = S×√(1-PF²); balanced three-phase uses line voltage/current and multiplies by √3. PF is -1 to 1 (negative PF makes active P negative; Q shows magnitude); the PF drop-down accepts a direct PF or an angle in degrees evaluated as cos / sin; voltage, current and power units can be switched from the drop-downs on the right; input boxes accept arithmetic expressions (e.g. 220*5)."
+    },
+    "CalculatorElectricEnergyPowerTime": {
+      "zh-CN": "电能-功率-时间",
+      "en-US": "Energy-Power-Time"
+    },
+    "CalculatorElectricSolveEnergy": {
+      "zh-CN": "求电能",
+      "en-US": "Solve energy"
+    },
+    "CalculatorElectricSolvePower": {
+      "zh-CN": "求功率",
+      "en-US": "Solve power"
+    },
+    "CalculatorElectricSolveTime": {
+      "zh-CN": "求时间",
+      "en-US": "Solve time"
+    },
+    "CalculatorElectricEnergyHint": {
+      "zh-CN": "E = P×t（P 为有功功率），选择要求解的量，其余两格输入，支持四则运算（如 220*10）；时间须大于 0。",
+      "en-US": "E = P×t (P is active power). Pick the value to solve and fill the other two; arithmetic expressions (e.g. 220*10) are supported; time must be greater than 0."
+    },
+    "CalculatorElectricDisclaimer": {
+      "zh-CN": "仅适用于正弦稳态 / 平衡负载估算，不含谐波、不平衡与效率损耗。",
+      "en-US": "For sinusoidal steady-state / balanced-load estimates only; harmonics, unbalance and efficiency losses are not included."
     }
   }
 }
