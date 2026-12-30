@@ -1,7 +1,7 @@
 # 使用统计接入计划：百度统计路线 A（Vercel 静态页 + 隐藏 WebBrowser）
 
-> 状态：**已实现并验证（2026-12-29）**：统计页已部署到 `https://llcom-stats.eurekax.space/`，客户端已接入隐藏 `WebBrowser`、`UsageStatsService`、仅 Release、`usageStats` 开关（默认开，位于「更多设置」）；百度统计已收到访问且 `?v=2.0.0.7` 可按受访页面区分；已随 `v2.0.0.7` 发布。
-> 记录：2026-12-17 计划，2026-12-29 完成承载页与客户端实现。
+> 状态：**已实现并验证（2026-12-29）**：统计页已部署到 `https://llcom-stats.eurekax.space/`，客户端已接入隐藏 `WebBrowser`、`UsageStatsService`、仅 Release、`usageStats` 开关（默认开，位于「更多设置」）；百度统计已收到访问且 `?v=2.0.0.7` 可按受访页面区分；已随 `v2.0.0.7` 发布。**2026-12-30 完成无感体验加固**（延迟 4 秒、无网络跳过、按需创建隐藏 WebBrowser、25 秒看门狗、窗口关闭清理）。
+> 记录：2026-12-17 计划，2026-12-29 完成承载页与客户端实现，2026-12-30 完成无感体验加固。
 > 相关：[05-next-steps.md](05-next-steps.md)（发布前待办）、[09-github-publish-plan.md](09-github-publish-plan.md)（安全审计表）、[privacy-policy.md](../privacy-policy.md)。
 
 ## 1. 背景与目标
@@ -33,9 +33,12 @@
 - **承载页**：部署在 Vercel 的静态页面，建议独立子域名（如 `llcom-stats.你的域名`），只放一段百度统计脚本的 `index.html`，加 `noindex`，页面无任何可见内容。独立子域名可避免与博客自身流量混在一起（百度统计的地域分布 / 系统环境无法按页面单独筛选，独立站点数据最干净）。
 - **仓库内位置（2026-12-17 已建）**：`llcom-stats/index.html` + `llcom-stats/README.md`；复用 `llcom-y` 仓库，在 Vercel 新建独立项目并把 Root Directory 设为 `llcom-stats`。`build.yml` 已将 `llcom-stats/**` 加入 `paths-ignore`，仅改统计页不触发应用构建。
 - **承载页已就绪（2026-12-29）**：`https://llcom-stats.eurekax.space/` 已通过 Vercel 部署并绑定阿里云 CNAME（`5435dd5953bd6d29.vercel-dns-017.com`），HTTPS 返回 200；`index.html` 已填入百度统计 site id。
-- **客户端**：主窗口根 Grid 末尾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`；`Window_Loaded` 异步初始化时设置 `TongjiWebBrowser.Source = new Uri("{统计页URL}?v={版本号}")`。不等待、不阻塞启动，加载失败静默忽略。
+- **客户端（2026-12-30 加固后）**：不在 XAML 中常驻 `WebBrowser`；`Window_Loaded` 异步初始化完成（`MainGrid.IsEnabled = true`）后调用 `UsageStatsService.ScheduleReport(MainGrid, Tools.Global.setting.usageStats)`。仅 Release、设置开启且存在已连接网络接口时才上报：
+  - 延迟 4 秒（`DispatcherTimer`，`Background` 优先级）再复查开关与 `NetworkInterface.GetIsNetworkAvailable()`；离线（或检查异常）直接跳过，不创建 IE 控件。
+  - 复查通过后按需创建 `Visibility=Collapsed`、不可聚焦、不参与命中的 `WebBrowser` 加入根 Grid 并设置 `Source`；同时启动 25 秒看门狗，到期或主窗口关闭时从 Grid 移除并 `Dispose`。
+  - 全程不等待网络结果、不显示任何 UI、异常静默；Debug 构建或设置关闭时入口即返回，不创建定时器或 IE 控件。
   - 百度统计的 `hm.js` 支持 IE 内核；Vercel 自带的 Web Analytics 使用现代 ES module 脚本，IE 内核无法执行，不能用作承载页。
-  - 仅 Release 构建上报（`#if !DEBUG`），避免开发调试污染统计。
+  - 仅 Release 构建上报（Debug 判定为真时跳过），避免开发调试污染统计。
 - **报表**：只有登录维护者自己的百度统计后台（tongji.baidu.com）可见；承载页公开的只是一个空页面，源码里的 site id 无法用于查看任何报表。
 
 ## 4. 维护者操作步骤（用户侧）
@@ -81,22 +84,24 @@
 5. 版本归属：已确定并入 `v2.0.0.7`，统计就绪后再打 tag 发布
 6. Debug 构建是否上报（建议仅 Release）
 
-## 6. 客户端与仓库改动清单（已实施，2026-12-29）
+## 6. 客户端与仓库改动清单（已实施：2026-12-29；2026-12-30 无感加固）
 
 | 文件 | 改动 |
 |---|---|
-| `llcom/View/MainWindow.xaml` | 根 Grid 末尾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`（与 4e23383 删除前一致，给 IE 内核的百度统计页用） |
-| `llcom/View/MainWindow.xaml.cs` | `Window_Loaded` 异步初始化流程里初始化统计（与检查更新同处，不等待、不阻塞启动）；Release 才上报；有开关时判断开关 |
-| `llcom/Services/UsageStatsService.cs`（新建） | 统计 URL 拼装（基础 URL + 版本，纯函数可单测）与上报封装，避免逻辑塞进 code-behind |
+| `llcom/View/MainWindow.xaml` | 2026-12-29 根 Grid 末尾曾恢复隐藏控件 `<WebBrowser Name="TongjiWebBrowser" Visibility="Collapsed" />`；2026-12-30 移除常驻控件，根 Grid 作为按需挂载宿主 |
+| `llcom/View/MainWindow.xaml.cs` | `Window_Loaded` 异步初始化流程里调用 `UsageStatsService.ScheduleReport(MainGrid, Tools.Global.setting.usageStats)`（不等待、不阻塞启动）；`MainWindow_Closing` 调用 `UsageStatsService.Shutdown()` 释放定时器与隐藏控件 |
+| `llcom/Services/UsageStatsService.cs`（新建） | 统计 URL 拼装（纯函数可单测）、`ShouldReport`（开关/非 Debug/网络可用）、`ScheduleReport`（延迟 4 秒复查设置与网络后按需创建隐藏 `WebBrowser`）、25 秒看门狗与 `Shutdown`（移除并 `Dispose`，可重复调用） |
 | `llcom/Model/Settings.Display.cs` + `Services/ProfileInitializer.cs`（仅加开关时） | 新增 `usageStats` 设置（默认 `true`，旧配置兼容） |
 | `llcom/View/SettingWindow.xaml`（仅加开关时） | 在「更多设置」的「更多串口设置」页加「匿名使用统计」复选框及 Tooltip 说明（原误放关于页，已移回设置） |
 | `i18n/messages.json` → `llcom/languages/*.xaml` | 新增 1–2 条中英文案，运行 `scripts/generate-i18n.ps1` 并 `-Check` |
 | `privacy-policy.md` | 改为：启动时经本项目统计页向百度统计上报一次页面访问（含版本号，地区由 IP 推断），报表仅维护者登录百度统计后台查看；可关闭（若加开关）；其余不变 |
 | `docs/09-github-publish-plan.md` | 安全审计表「启动统计」行更新为：项目自有百度统计站点（非原作者） |
 | `README.md` / `README_EN.md`、`CHANGES.md`、`docs/improvements/README.md`、`docs/17-improvements-plan.md` | 同步描述与变更记录；发布时更新 `CHANGES.md` 的 2.0.0.7 段落与日期 |
-| `tests/llcom.Tests/` | 对统计 URL 拼装（基础 URL + 版本）写单测；新增 `UsageStatsServiceTests` 7 个用例，总测试数 350 → 357 |
+| `tests/llcom.Tests/` | 对统计 URL 拼装（基础 URL + 版本）写单测；新增 `UsageStatsServiceTests` 10 个用例（2026-12-30 增加网络可用性、延迟/超时范围、`Shutdown` 幂等 3 个用例），总测试数 350 → 357 → 360 |
 
 实现记录：`UsageStatsService` 使用固定地址 `https://llcom-stats.eurekax.space/` 与 `?v=版本号`；`ShouldReport(settingEnabled, isDebugBuild)` 纯函数判断，仅 Release 且开关开启时上报；`Window_Loaded` 在 `MainGrid.IsEnabled = true` 后调用，失败通过 `Logger.Swallowed` 记录且不阻塞启动。i18n 新增 `SettingUsageStats` / `SettingUsageStatsTip`（581 → 583 key；原 `AboutUsageStats*` 已随复选框移到「更多设置」重命名）。
+
+2026-12-30 无感加固记录：`ReportDelay = 4s`、`NavigationTimeout = 25s`；`ScheduleReport` 在 `Window_Loaded` UI 可用后安排 `DispatcherTimer(DispatcherPriority.Background)`，到点复查 `Tools.Global.setting.usageStats` 与 `NetworkInterface.GetIsNetworkAvailable()`（异常按离线处理），不满足直接 `Shutdown()`；满足才动态创建隐藏 `WebBrowser` 加入 `MainGrid` 并启动看门狗，超时或 `MainWindow_Closing` 时从 Grid 移除并 `Dispose`。Debug 构建或设置关闭时入口即返回，不创建定时器或 IE 控件。
 
 ## 7. 数据查看方式（接入后）
 
@@ -112,7 +117,7 @@
 1. **统计口径**：每次启动上报一次页面浏览；UV 按 IE 内核 cookie 去重（同机多次启动算 1 个，重装 / 清 cookie 会重复计）；统计侧没有下载量。
 2. **独立子域名**：若直接用博客域名，地域分布 / 系统环境无法单独筛出客户端，推荐独立子域名。
 3. **国内可达性**：承载页走 Vercel，与博客一致；个别网络差的用户可能漏报，看大趋势够用。`hm.baidu.com` 国内直连稳定。
-4. **隐藏 WebBrowser** 不可见，但启动时会初始化 IE 控件并加载一次远程页面；只加载一次，不影响正常使用。
+4. **隐藏 WebBrowser 已改为按需创建**（2026-12-30）：启动后延迟 4 秒并复查开关与网络，满足条件才创建隐藏 IE 控件；离线不创建；弱网/统计页不可达最多约 25 秒后移除并 `Dispose`，主窗口关闭时也会清理；全程异步，不阻塞启动与退出。
 5. **统计页 URL 无鉴权**：好奇者直接访问会被算成一次访问（数量极少可忽略；需要时可在百度统计过滤，或让页面仅特定 UA 触发）。
 6. **隐私政策必须同步改写**；不复用原作者 site id 与 `papapoi.com` 页面。
 
@@ -123,6 +128,7 @@
 - [x] 按第 6 节实施客户端改动；`dotnet build`（x64 / x86）、`dotnet test`（357 个）、`scripts/generate-i18n.ps1 -Check`
 - [x] 更新隐私政策、`docs/09` 审计表、README / CHANGES / docs/improvements / docs/17
 - [x] 用户确认后提交；打 tag `v2.0.0.7` → `git push origin master`、`git push origin --tags`、`git push gitee master`、`git push gitee --tags`（2026-12-29）
+- [x] 2026-12-30 无感体验加固：延迟 4 秒、无网络跳过、按需创建隐藏 WebBrowser、25 秒看门狗、窗口关闭清理；360 个单测、i18n 校验与 Release x86 启动冒烟通过（x64 Release 编译校验通过；正式产物打包待在未运行旧实例时执行）
 - [ ] 观察 GitHub Actions：GitHub Release 与 Gitee 发行版同步发布（`scripts/gitee-release.ps1`）
 
 ## 10. 待确认问题

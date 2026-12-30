@@ -665,6 +665,8 @@
 - 状态：已实现（2026-12-29，已验证）
 - 实现（2026-12-29）：统计页 `llcom-stats/index.html` 已部署到 Vercel 并绑定 `https://llcom-stats.eurekax.space/`（填入项目自有百度统计 site id，阿里云 CNAME 指向 Vercel）；客户端新增 `Services/UsageStatsService.cs`（URL 拼装 + Release/开关判断 + 静默上报）、`MainWindow` 根 Grid 末尾隐藏 `WebBrowser` 并在 `Window_Loaded` UI 可用后调用；`Settings.Display.cs` 新增 `usageStats`（默认开启）；「更多设置」基本页新增「匿名使用统计」复选框及 Tooltip 说明；新增中英文 i18n 并同步 `privacy-policy.md`、`docs/09` 安全审计表；新增 `UsageStatsServiceTests` 7 个用例（总测试数增至 357）。方案与操作步骤见 [docs/23-baidu-tongji-plan.md](../23-baidu-tongji-plan.md)。
 - 验证（2026-12-29）：百度统计实时访客与 Top10 受访页面已收到访问；`https://llcom-stats.eurekax.space/?v=2.0.0.7` 作为独立受访页面单独统计（版本参数未被合并）；匿名使用统计开关已由用户验证（位于「更多设置」）。
+- 加固（2026-12-30）：按“用户端完全无感”目标做 1~4 项加固：去掉 XAML 常驻 `WebBrowser`，改由 `UsageStatsService.ScheduleReport(MainGrid, setting.usageStats)` 延迟 4 秒后用 `DispatcherTimer`（Background 优先级）复查设置与 `NetworkInterface.GetIsNetworkAvailable()`；离线/设置关闭/Debug 直接跳过，不创建 IE 控件；满足条件才动态创建隐藏 `WebBrowser` 加入根 Grid，启动 25 秒看门狗，超时或 `MainWindow_Closing` 调用 `Shutdown()` 从 Grid 移除并 `Dispose`。新增 `ShouldReport` 三参网络判断、`ReportDelay`/`NavigationTimeout` 范围与 `Shutdown` 幂等 3 个单测（总测试数 357 → 360）。
+- 验证（2026-12-30）：360 个单测通过；Release x86 构建 0 错误、x64 Release 编译校验 0 错误（输出到 `.tmp\buildcheck-x64`，因运行中实例占用 `artifacts\Release\x64\llcom-y.exe` 未覆盖）；i18n 校验 583 key 通过；Release x86 启动冒烟：窗口约 2 秒出现，约 6.4~6.8 秒才加载 `ieframe/mshtml`（延迟按需创建生效），33 秒后进程仍存活且无 `fatal.log`，加载中关闭约 0.8~1 秒正常退出；`usageStats=false` 与 Debug x64 均全程未加载 IE 控件；完全断网跳过逻辑由单测覆盖，未做真实断网运行验证。
 
 ---
 
