@@ -74,6 +74,29 @@ namespace llcom.Tests
         }
 
         [Fact]
+        public void ShouldReport_RequiresNetworkAvailable()
+        {
+            Assert.False(UsageStatsService.ShouldReport(true, false, isNetworkAvailable: false));
+            Assert.False(UsageStatsService.ShouldReport(false, false, isNetworkAvailable: true));
+            Assert.False(UsageStatsService.ShouldReport(true, true, isNetworkAvailable: true));
+            Assert.True(UsageStatsService.ShouldReport(true, false, isNetworkAvailable: true));
+        }
+
+        [Fact]
+        public void ReportDelayAndTimeout_WithinDesignedRange()
+        {
+            Assert.InRange(UsageStatsService.ReportDelay.TotalSeconds, 3, 5);
+            Assert.InRange(UsageStatsService.NavigationTimeout.TotalSeconds, 20, 30);
+        }
+
+        [Fact]
+        public void Shutdown_WithoutActiveReport_IsSafe()
+        {
+            UsageStatsService.Shutdown();
+            UsageStatsService.Shutdown();
+        }
+
+        [Fact]
         public void Settings_UsageStats_DefaultTrue_AndCanDisable()
         {
             var settings = new Settings();

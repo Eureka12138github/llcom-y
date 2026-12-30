@@ -317,9 +317,9 @@ public partial class MainWindow : Window
                         //加载完了，可以允许点击
                         MainGrid.IsEnabled = true;
 
-                        //匿名使用统计（仅 Release；可在关于页关闭；失败静默，不阻塞启动）
-                        UsageStatsService.TryReport(
-                            TongjiWebBrowser,
+                        //匿名使用统计（仅 Release、设置开启且网络可用时；延迟创建隐藏控件，失败静默，不阻塞启动）
+                        UsageStatsService.ScheduleReport(
+                            MainGrid,
                             Tools.Global.setting.usageStats
                         );
 
@@ -484,6 +484,7 @@ public partial class MainWindow : Window
         _vm.LuaEditor.OnAutoSave();
         _foldingTimer.Stop();
         _usbDebounceTimer.Stop();
+        UsageStatsService.Shutdown();
         if (_minimizeHotKeyRegistered)
         {
             var handle = new WindowInteropHelper(this).Handle;

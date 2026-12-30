@@ -232,7 +232,7 @@ partial class Settings
     private bool _usageStats = true;
 
     /// <summary>
-    /// 是否在启动时匿名上报一次使用统计（仅 Release；不含串口数据；可在关于页关闭）。
+    /// 是否在启动时匿名上报一次使用统计（仅 Release；不含串口数据；可在「更多设置」关闭）。
     /// </summary>
     public bool usageStats
     {
