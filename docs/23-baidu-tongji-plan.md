@@ -129,7 +129,7 @@
 - [x] 更新隐私政策、`docs/09` 审计表、README / CHANGES / docs/improvements / docs/17
 - [x] 用户确认后提交；打 tag `v2.0.0.7` → `git push origin master`、`git push origin --tags`、`git push gitee master`、`git push gitee --tags`（2026-12-29）
 - [x] 2026-12-30 无感体验加固：延迟 4 秒、无网络跳过、按需创建隐藏 WebBrowser、25 秒看门狗、窗口关闭清理；360 个单测、i18n 校验与 Release x86 启动冒烟通过（x64 Release 编译校验通过；正式产物打包待在未运行旧实例时执行）
-- [ ] 观察 GitHub Actions：GitHub Release 与 Gitee 发行版同步发布（`scripts/gitee-release.ps1`）
+- [x] 观察 GitHub Actions：GitHub Release 与 Gitee 发行版同步发布（`scripts/gitee-release.ps1`）——`v2.0.0.7` 已完成 GitHub Release 与 Gitee 发行版附件同步（2026-12-29）
 
 ## 10. 待确认问题
 

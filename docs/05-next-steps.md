@@ -12,8 +12,8 @@
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | Phase 0 基线 | ✅ 完成 | 基线构建、冒烟清单、可回退分支 |
-| Phase 1 工程化 | ✅ 完成 | net462 参考程序集包、单元测试（20 例）、CI、**SDK-style csproj** |
-| Phase 2 架构深化 | 🚧 进行中 | DI 组合根 `Services/AppHost.cs` 已起步；网络工具页去重进行中（见 08） |
+| Phase 1 工程化 | ✅ 完成 | net462 参考程序集包、单元测试（360 例）、CI、**SDK-style csproj** |
+| Phase 2 架构深化 | 🚧 大部分完成 | DI 组合根 `AppHost` 与主要 VM 已入容器；网络工具页去重已完成低风险批次，剩余共享网络 VM 基类 / 面板 UserControl、`Tools.Global` 迁移等低优先级项（见 07、08） |
 | Phase 3 终点形态 | ⏳ 待决策 | WPF-modern（net8/net9-windows）vs Avalonia（复用 `origin/next`） |
 
 ## 二、路线图（唯一维护点）
@@ -56,8 +56,8 @@
 ## 六、当前已知限制
 
 - `Tools/Global.cs` 仍是静态外观层（`setting`/`uart` 全局单例），功能够用；若要彻底 DI 化可继续推进（见 07、08）。
-- `MainWindow.xaml.cs` 约 730 行：Lua 日志（`Services/LuaLogPump`）与升级/热更（`Services/AppUpdateService`）
-  已下沉为服务，导航 / Lua 运行等 UI 绑定逻辑保留在 code-behind。
+- `MainWindow.xaml.cs` 约 2100 行（2026-12-30）：Lua 日志（`Services/LuaLogPump`）与升级/热更（`Services/AppUpdateService`）
+  已下沉为服务，导航 / Lua 运行 / 小工具悬浮窗管理等 UI 绑定逻辑仍保留在 code-behind。
 - 工具页弹窗（接收脚本 / 参数选择）保留 code-behind（依赖 Popup 控件，VM 化收益低）。
 
 ## 七、发布前待办（个人维护版 / LLCOM-Y）
@@ -65,6 +65,6 @@
 > 配套：[09-github-publish-plan.md](09-github-publish-plan.md)、[12-serial-monitor-plan.md](12-serial-monitor-plan.md)、[13-msix-packaging.md](13-msix-packaging.md)。
 
 - [ ] **在线脚本列表的数据源**：`Services/OnlineScriptService` 目前从 `https://llcom.papapoi.com/token.txt` 拉取（仅打开「在线脚本」页时才请求）。发布前决定：改为自己的静态文件/仓库，或保留并在页面/README 注明「数据来自上游 LLCOM」。
-- [ ] （建议）发布 zip 内一并附带 `LICENSE` 与 `CHANGES.md`：Apache-2.0 要求随分发提供许可证副本，并保留版权/归属声明。
+- [x] 发布 zip 内一并附带 `LICENSE` 与 `CHANGES.md`：已由 `.github/workflows/build.yml` 的 `Prepare release packages` 步骤在打包时复制为 `LICENSE.txt` 与 `CHANGES.md`（满足 Apache-2.0 许可证副本与归属声明要求）。
 - [x] **使用统计（百度统计路线 A）**：统计页（`https://llcom-stats.eurekax.space/`）与 site id 已就绪，客户端已接入并通过 Release 真机验证（`?v=2.0.0.7` 可单独统计，见 [23-baidu-tongji-plan.md](23-baidu-tongji-plan.md)）；已随 `v2.0.0.7` 发布（2026-12-29）。
 - ⏸ **MSIX / 安装包：暂缓**（2026-10-18 决定）。不上架微软商店、不发布 MSIX；`WapProj` 原样保留，身份已修正（不再冒用原作者商店身份），签名未启用，仓库内不保存证书。将来需要时见 [13-msix-packaging.md](13-msix-packaging.md)（`WapProj/make-cert.ps1` 可一键重建证书）。
